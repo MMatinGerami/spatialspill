@@ -1,1 +1,15 @@
 [perturb_fish] 187215 units x 500 features
+{
+  "n_tests": 8000,
+  "n_ntc_tests": 2000,
+  "n_target_tests": 6000,
+  "fdr": 0.1,
+  "ntc_fraction_q_below_fdr": 0.0,
+  "ntc_fraction_p_below_0.05": 0.036,
+  "target_fraction_q_below_fdr": 0.0006666666666666666,
+  "n_autonomous_hits": 0,
+  "n_spillover_hits": 4,
+  "dataset": "perturb_fish",
+  "targets": 39
+}
+results in results/8c106a7091
