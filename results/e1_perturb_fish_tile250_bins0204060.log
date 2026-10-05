@@ -1,0 +1,46 @@
+[perturb_fish] 187215 units x 500 features
+{
+  "fdr": 0.1,
+  "n_tests": 2500,
+  "n_ntc_tests": 1500,
+  "n_target_tests": 1000,
+  "ntc_fraction_q_below_fdr": 0.0006666666666666666,
+  "ntc_fraction_p_below_0.05": 0.028,
+  "target_fraction_q_below_fdr": 0.01,
+  "n_autonomous_hits": 0,
+  "ntc_p05_autonomous": null,
+  "ntc_q_autonomous": null,
+  "expected_false_autonomous": 0.0,
+  "ntc_fdp_autonomous": null,
+  "n_spillover_hits": 10,
+  "ntc_p05_spillover": 0.028,
+  "ntc_q_spillover": 0.0006666666666666666,
+  "expected_false_spillover": 0.6666666666666666,
+  "ntc_fdp_spillover": 0.06666666666666667,
+  "ntc_p05_ring1": 0.028,
+  "ntc_p05_ring2": 0.028,
+  "all_groups": {
+    "n_tests": 5000,
+    "n_ntc_tests": 3000,
+    "n_target_tests": 2000,
+    "ntc_fraction_q_below_fdr": 0.0006666666666666666,
+    "ntc_fraction_p_below_0.05": 0.028,
+    "target_fraction_q_below_fdr": 0.01,
+    "n_autonomous_hits": 0,
+    "ntc_p05_autonomous": null,
+    "ntc_q_autonomous": null,
+    "expected_false_autonomous": 0.0,
+    "ntc_fdp_autonomous": null,
+    "n_spillover_hits": 20,
+    "ntc_p05_spillover": 0.028,
+    "ntc_q_spillover": 0.0006666666666666666,
+    "expected_false_spillover": 1.3333333333333333,
+    "ntc_fdp_spillover": 0.06666666666666667,
+    "ntc_p05_ring1": 0.028,
+    "ntc_p05_ring2": 0.028
+  },
+  "dataset": "perturb_fish",
+  "targets": 39
+}
+results in results/c0bde8094c
+DONE_BINS
