@@ -3,13 +3,16 @@
 Calibrated estimation of cell-autonomous and non-cell-autonomous (spillover) effects in
 spatial CRISPR screens, with artifact detection and cross-technology benchmarking.
 
-Status: two complete analysis passes done (2026-10-05); Perturb-DBiT run recorded
-2026-10-09. See [STATUS.md](STATUS.md) for what was and
-was not achieved, [NOTEBOOK.md](NOTEBOOK.md) for the dated lab notebook with pre-registrations
-and amendments, [DECISIONS.md](DECISIONS.md) for design decisions, [CRITIQUE.md](CRITIQUE.md)
-for the red-team record per phase, `paper/main.tex` for the manuscript draft (`make paper`
-rebuilds it, with every number generated from the committed results) and `results/summary/`
-for the aggregated tables.
+Status: complete and closed. Two full analysis passes (2026-10-05), the exploratory
+Perturb-DBiT run (2026-10-09), a pre-publication audit of every quoted number (2026-10-09) and
+the v0.1.0 tag. The repository is private and stays private (ADR-001); the write-up in
+`paper/` is a project report and is not being submitted to a journal.
+
+See [STATUS.md](STATUS.md) for what was and was not achieved, [NOTEBOOK.md](NOTEBOOK.md) for
+the dated lab notebook with pre-registrations and amendments, [DECISIONS.md](DECISIONS.md) for
+design decisions, [CRITIQUE.md](CRITIQUE.md) for the red-team record per phase,
+`paper/main.tex` for the write-up (`make paper` rebuilds it, with every number generated from
+the committed results) and `results/summary/` for the aggregated tables.
 
 ## Findings in one paragraph
 
@@ -17,8 +20,9 @@ In every public in vivo spatial CRISPR screen examined (Perturb-FISH tumour, Per
 liver, Perturb-map, Perturb-DBiT, Spatial Perturb-seq), cells carrying the same guide are
 spatially clustered beyond a stratified permutation null (15 and 137 times the expected
 same-guide adjacency in the two MERFISH screens, 7.7 times in Spatial Perturb-seq and about 1.5
-times in the pixel- and spot-based Perturb-DBiT and Perturb-map), and in the MERFISH screens unassigned neighbours of perturbed cells carry the
-perturbed expression signature (median correlation 0.7). This makes the common "control
+times in the pixel- and spot-based Perturb-DBiT and Perturb-map), and in the MERFISH screens
+unassigned neighbours of perturbed cells carry the perturbed expression signature (median
+correlation 0.7). This makes the common "control
 cells with versus without a perturbed neighbour" design invalid (recipients must carry a
 confirmed non-target guide) and makes global permutation nulls and robust regression standard
 errors anticonservative, because exposed recipients share one clone's niche. Local tile strata
@@ -57,7 +61,7 @@ Planned as C1 to C7; what was achieved and what was not is in [STATUS.md](STATUS
 - C5 Held-out-gene and held-out-technology prediction of spillover from gene embeddings.
 - C6 A ranked list of niche-remodelling genes with mechanistic hypotheses and proposed
   wet-lab validation (a hypothesis list: the DepMap and Open Targets checks were not run).
-- C7 An installable `spatialspill` package, tutorial, manuscript draft and Zenodo metadata.
+- C7 An installable `spatialspill` package, tutorial, write-up and Zenodo metadata.
 
 ## Layout
 
@@ -70,7 +74,7 @@ reports/audit/      per-dataset audit reports
 docs/               estimands, methods notes, tutorial
 data/raw            immutable downloads (not tracked; see data/README.md)
 data/bundled        tiny subset tracked for CI and the smoke pipeline
-paper/              LaTeX manuscript draft
+paper/              LaTeX write-up
 tests/              pytest suite
 ```
 

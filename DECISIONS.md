@@ -48,3 +48,25 @@ being an undetected sibling (future work, needs a detection-efficiency model).
 
 Consequences: power is limited by the number of NTC cells near perturbed cells; positivity
 failures are reported explicitly.
+
+## ADR-004 The repository stays private; the project is closed (2026-10-19)
+
+Context: ADR-001 created the repository private and left the flip to public to the owner's
+explicit go after review. The audit that would have preceded that flip was done on 2026-10-09,
+and STATUS.md and CRITIQUE.md were written as though the flip had happened. It never did. The
+owner has now decided that the work is not going to a journal and that the repository stays
+private.
+
+Decision: the repository remains private. The write-up in `paper/` is a project report, not a
+submission. Documentation states the visibility accurately and records the one-line flip
+command in STATUS.md in case the decision is revisited. No PyPI release and no Zenodo deposit
+(both were already listed as not done in STATUS.md).
+
+Alternatives: make it public as ADR-001 anticipated, which would make the earlier claims true
+and allow independent verification.
+
+Consequences: the main limitation stated in CRITIQUE.md objection 5 stands and is conceded:
+nobody outside can verify the numbers. Everything needed for verification is nonetheless
+committed (config-hashed results carrying their git revision, generated macros, dated
+pre-registrations), so a flip remains a one-command operation. ADR-001's expectation of
+eventual publication is superseded by this decision.

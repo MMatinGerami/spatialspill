@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-10-09 00:40
+Last updated: 2026-10-19
 
 ## Achieved
 
@@ -48,16 +48,31 @@ Last updated: 2026-10-09 00:40
 - Clean-clone test passed (tests, smoke, mypy). Manuscript extended (ablation, power,
   sibling sections) and recompiles with no undefined references.
 
-## Running or next
+## Closed (2026-10-19)
+
+The project is finished. Nothing is running, and no further analysis is planned (ADR-004).
 
 - Exploratory Perturb-DBiT E2 finished (results/8d9f6e37b2): not calibrated (NTC q < 0.10
-  fraction 0.092, NTC-estimated FDP about 0.4), as expected for pixel units; in the manuscript
+  fraction 0.092, NTC-estimated FDP about 0.4), as expected for pixel units; in the write-up
   and NOTEBOOK.
-- Not done, by design or by data: PyPI release and Zenodo deposit (owner's calls); DepMap and Open Targets checks (no calibrated hit set); sibling model with local
-  autonomous profiles; mask-based edge distance; E4 uncertainty.
+- Decided against: PyPI release, Zenodo deposit and journal submission (ADR-004). No DOI is
+  claimed anywhere.
+- Not done, by design or by data: DepMap and Open Targets checks (no calibrated hit set);
+  sibling model with local autonomous profiles; mask-based edge distance; E4 uncertainty.
+  These are the honest gaps; they are stated in the write-up's limitations and are what a
+  follow-up would pick up.
 
 ## Repository visibility
 
-Created private (ADR-001); made public on 2026-10-09 after a pre-publication audit of every
-number in the README, STATUS and manuscript against the generated results (corrections in
-the NOTEBOOK entry of that date).
+Private (ADR-001), and staying private by the owner's decision of 2026-10-19.
+
+A pre-publication audit of every number in the README, STATUS and manuscript against the
+generated results was completed on 2026-10-09 (corrections in the NOTEBOOK entry of that
+date), so the repository is in a releasable state. The visibility flip was never performed:
+earlier versions of this file and of CRITIQUE.md wrongly stated that it had been. One command
+would flip it, if that decision is ever revisited:
+
+    gh repo edit MMatinGerami/spatialspill --visibility public
+
+The v0.1.0 tag and its GitHub release exist but are visible only to the owner while the
+repository is private.

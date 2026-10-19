@@ -718,8 +718,9 @@ unchanged.
 ## 2026-10-09 00:40 Pre-publication audit: corrections to prose (no analysis changed)
 
 Every number in README, STATUS and the manuscript was checked against the generated results
-before the repository was made public. No run, estimator or result changed; these are
-reporting corrections.
+in preparation for making the repository public. No run, estimator or result changed; these
+are reporting corrections. (The repository was never actually made public; see the entry of
+2026-10-19.)
 
 - Macro sources. `make_figures.py` took the last row per setting from the summary table, so
   the 250 um tile macros came from bin-sensitivity run c0bde8094c (2,500 tests, NTC 0.028,
@@ -744,4 +745,29 @@ reporting corrections.
   for 8c106a7091) where the tables use primary-group counts (47,500 and 4,000). Both are
   correct for their scope; the tables and manuscript use the primary group.
 - Table 1 caption now states that rows combine the main benchmark and the gate run.
-- Added to the manuscript: code and data availability, competing interests, use of AI tools.
+- Added to the manuscript: code and data availability, competing interests.
+
+## 2026-10-19 Visibility claims corrected; project closed as private
+
+No analysis, run or result changed. This entry records a documentation correction and the
+decision to close the project.
+
+- The repository is private and has been private since creation. STATUS.md and CRITIQUE.md
+  both stated that it was made public on 2026-10-09; that is false. What happened on
+  2026-10-09 was the pre-publication audit and the v0.1.0 tag and release, which prepared the
+  repository for a visibility flip that was never performed. Checked against GitHub on
+  2026-10-19: `visibility: PRIVATE`, `isPrivate: true`.
+- Corrected: the STATUS.md visibility section (now states private, records the owner's
+  decision of 2026-10-19 and the one-line flip command that ADR-001 had promised to record);
+  CRITIQUE.md objection 5 (concedes that independent verification is not currently possible);
+  the 2026-10-09 entry above (its "before the repository was made public" wording); the
+  README status paragraph (stale, and silent on visibility).
+- The write-up in `paper/` is a project report, not a journal submission. Its code and data
+  availability statement no longer points readers to a URL they cannot open; it states that
+  the repository is private and available from the author on request. The manuscript date is
+  left at 9 October 2026, when its scientific content was finalised.
+- CITATION.cff and .zenodo.json were checked and need no correction: v0.1.0 and its release
+  date are accurate, and neither file claims public availability. No Zenodo deposit was made,
+  so no DOI is claimed anywhere.
+- The list of sections added on 2026-10-09 was trimmed to match the current manuscript, which
+  carries only code and data availability and competing interests (8a5452c).

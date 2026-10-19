@@ -216,8 +216,13 @@ was the test statistic and the null, each time because a calibration check faile
 change declared before the rerun, each superseded result preserved. A reader can follow the
 sequence in NOTEBOOK.md and judge it.
 
-Objection 5. "The repository is private, so none of this is verifiable." It was private until
-the owner reviewed it (ADR-001) and has been public since 2026-10-09.
+Objection 5. "The repository is private, so none of this is verifiable." Conceded. The
+repository is private (ADR-001) and stays private by the owner's decision of 2026-10-19, so
+independent verification is not currently possible. What the repository does provide to anyone
+granted access is a complete audit trail: configuration-hashed results carrying the git
+revision that produced them, a manuscript whose every number is a generated macro, and the
+dated pre-registrations and amendments in NOTEBOOK.md. The project is prepared for release and
+can be opened with one command (STATUS.md) if that decision changes.
 
 ## Closing note (2026-10-05)
 
