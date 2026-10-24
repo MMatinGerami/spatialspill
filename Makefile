@@ -5,7 +5,7 @@ UV ?= uv run
 PY := $(UV) python
 CONFIG ?= configs/default.yaml
 
-.PHONY: help setup lint test smoke data audit real bench analyze paper reproduce clean-results
+.PHONY: help setup lint test smoke data audit real bench analyze review paper reproduce clean-results
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -48,6 +48,21 @@ bench: ## simulator benchmarks
 	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_power.yaml
 	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_spatial.yaml
 
+# Third pass, 2026-10-24 (CRITIQUE.md "Strict external review"): the clustering decomposition,
+# the published design on real data, the clone-level null, call stability and the realism check.
+CLONE_RADIUS ?= 25
+
+review: ## third-pass analyses answering the 2026-10-24 review
+	$(PY) scripts/clustering_decomposition.py --dataset perturb_fish perturb_multi perturb_map perturb_dbit spatial_perturbseq
+	$(PY) scripts/calibrate_clone_radius.py --dataset perturb_fish
+	$(PY) scripts/run_pipeline.py --config configs/e0_published_perturb_fish.yaml
+	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_fish_clone.yaml
+	$(PY) scripts/recipient_units.py --dataset perturb_fish --clone-radius $(CLONE_RADIUS)
+	$(PY) scripts/simulator_realism.py --geometry perturb_fish
+	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_clone.yaml
+	$(PY) scripts/call_stability.py --by-interval --runs results/8c106a7091 results/a16b3fdbc3 results/055d929ee0 results/af478b8e52
+	$(PY) scripts/aggregate_results.py
+
 analyze: ## downstream analysis on the latest E2 runs
 	$(PY) scripts/clonality_analysis.py --dataset perturb_fish perturb_map perturb_multi spatial_perturbseq perturb_dbit
 	$(PY) scripts/analyze_real.py --results $(FISH_RUN)
@@ -62,7 +77,7 @@ paper: ## figures, tables and the PDF
 	cd paper && latexmk -pdf -interaction=nonstopmode main.tex >/dev/null 2>&1 || pdflatex -interaction=nonstopmode main.tex >/dev/null
 	$(PY) scripts/check_citations.py paper docs
 
-reproduce: setup data audit real bench analyze paper ## regenerate every result from a clean clone
+reproduce: setup data audit real bench analyze review paper ## regenerate every result from a clean clone
 
 clean-results:
 	rm -rf results/*/

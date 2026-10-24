@@ -1,0 +1,18 @@
+{
+  "dataset": "perturb_fish",
+  "radii": [
+    0.0,
+    15.0,
+    25.0,
+    40.0,
+    60.0,
+    100.0,
+    150.0,
+    250.0,
+    400.0
+  ],
+  "chosen_radius_um": 25.0,
+  "n_clones_at_chosen": 8255,
+  "n_assigned_cells": 9374,
+  "cells_per_clone": 1.136
+}

@@ -1,0 +1,20 @@
+# Clone-level randomisation null (E1_clone) against the cell-level null (E1) and tile strata
+# (E1_tile) under clonal assignment. The simulator plants clones of 6 cells within 40 um, so the
+# linkage radius matches the planted scale; E1_clone_80 checks a radius twice the planted one.
+seed: 0
+geometry: perturb_fish
+n_cells: 40000
+n_genes: 60
+n_targets: 15
+frac_assigned: 0.08
+n_reps: 3
+scenarios: [no_effect, spill, spill_clonal, everything]
+estimators: [E1, E1_tile, E1_clone]
+distance_bins_um: [0, 15, 30, 60]
+tile_um: 250
+clone_radius_um: 40.0
+control_policy: ntc
+clean_controls: true
+min_cells: 5
+n_perm: 100
+fdr: 0.1

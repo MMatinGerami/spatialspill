@@ -122,7 +122,8 @@ def geometry_from(adata: AnnData, n_cells: int | None = None, seed: int = 0) -> 
 
 def _assign_guides(
     geom: AnnData, cfg: SimConfig, rng: np.random.Generator
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """``(guide label, target, is_ntc, clone id)`` per cell; clone id is -1 when unassigned."""
     n = geom.n_obs
     targets = [f"T{k:03d}" for k in range(cfg.n_targets)]
     ntcs = [f"NTC_{k:02d}" for k in range(cfg.n_ntc_guides)]
@@ -133,16 +134,19 @@ def _assign_guides(
         + [p_ntc / cfg.n_ntc_guides] * cfg.n_ntc_guides
     )
     label = np.full(n, "none", dtype=object)
+    clone = np.full(n, -1, dtype=np.int64)  # planted clone id, -1 for unassigned
     n_assigned = round(cfg.frac_assigned * n)
     xy = geom.obsm["spatial"]
     sample = geom.obs["sample"].to_numpy()
     if cfg.clonal_radius_um <= 0 or cfg.clonal_size <= 1:
         cells = rng.choice(n, n_assigned, replace=False)
         label[cells] = rng.choice(guide_pool, n_assigned, p=w)
+        clone[cells] = np.arange(n_assigned)  # independent assignment: one cell per clone
     else:
         n_seeds = max(1, n_assigned // cfg.clonal_size)
         seeds = rng.choice(n, n_seeds, replace=False)
         assigned = 0
+        clone_id = 0
         for s_idx in seeds:
             if assigned >= n_assigned:
                 break
@@ -154,6 +158,8 @@ def _assign_guides(
             near = near[label[near] == "none"]
             take = near[: cfg.clonal_size] if len(near) >= cfg.clonal_size else near
             label[take] = g
+            clone[take] = clone_id
+            clone_id += 1
             assigned += len(take)
     is_ntc = np.array([str(g).startswith("NTC_") for g in label])
     target = np.array(
@@ -163,7 +169,7 @@ def _assign_guides(
         ],
         dtype=object,
     )
-    return label, target, is_ntc
+    return label, target, is_ntc, clone
 
 
 def simulate(geom: AnnData, cfg: SimConfig | None = None) -> AnnData:
@@ -172,7 +178,7 @@ def simulate(geom: AnnData, cfg: SimConfig | None = None) -> AnnData:
     n = geom.n_obs
     G = cfg.n_genes
     xy = np.asarray(geom.obsm["spatial"], dtype=float)
-    label, target, is_ntc = _assign_guides(geom, cfg, rng)
+    label, target, is_ntc, clone = _assign_guides(geom, cfg, rng)
     is_pert = (label != "none") & ~is_ntc
     targets = [f"T{k:03d}" for k in range(cfg.n_targets)]
     tidx = {t: k for k, t in enumerate(targets)}
@@ -286,6 +292,7 @@ def simulate(geom: AnnData, cfg: SimConfig | None = None) -> AnnData:
     obs["true_guide"] = label.astype(str)
     obs["true_target"] = target.astype(str)
     obs["misassigned"] = label_obs != label
+    obs["true_clone"] = clone
     obs["local_density"] = dens
     adata = AnnData(X=sp.csr_matrix(counts), obs=obs)
     adata.var_names = [f"g{j:03d}" for j in range(G)]

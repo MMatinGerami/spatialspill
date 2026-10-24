@@ -41,12 +41,22 @@ def fig_clonality() -> None:
         c = json.loads(f.read_text())
         au = json.loads(a.read_text())
         g = au["graphs"]["delaunay_pruned"]
+        # the audit null randomises guide detection together with guide identity; the
+        # decomposition (scripts/clustering_decomposition.py) holds detection fixed
+        dec_f = ROOT / "results" / "clustering_decomposition" / f"{name}.json"
+        dec = json.loads(dec_f.read_text()) if dec_f.exists() else {}
+        cond = dec.get("same_target_vs_null_assigned", {})
+        det = dec.get("assigned_pairs_vs_null_all", {})
         rows.append(
             {
                 "dataset": name,
                 "clonality_z": g["clonality_z"],
                 "ratio": g["same_target_edges_observed"]
                 / max(g["same_target_edges_null_mean"], 1e-9),
+                "ratio_cond": cond.get("ratio", np.nan),
+                "ratio_cond_lo": cond.get("ratio_lo", np.nan),
+                "ratio_cond_hi": cond.get("ratio_hi", np.nan),
+                "detection_factor": det.get("ratio", np.nan),
                 "frac_in_components": c["same_guide_components"][
                     "fraction_assigned_in_components_ge2"
                 ],
@@ -55,10 +65,29 @@ def fig_clonality() -> None:
         )
     df = pd.DataFrame(rows)
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.8))
-    ax[0].bar(df["dataset"], df["ratio"], color="#4477aa")
+    xpos = np.arange(len(df))
+    ax[0].bar(xpos - 0.2, df["ratio"], width=0.4, color="#bbbbbb", label="detection randomised")
+    err = np.vstack(
+        [
+            (df["ratio_cond"] - df["ratio_cond_lo"]).to_numpy(),
+            (df["ratio_cond_hi"] - df["ratio_cond"]).to_numpy(),
+        ]
+    )
+    ax[0].bar(
+        xpos + 0.2,
+        df["ratio_cond"],
+        width=0.4,
+        color="#4477aa",
+        yerr=np.abs(err),
+        capsize=2,
+        label="detection held fixed",
+    )
+    ax[0].set_xticks(xpos)
+    ax[0].set_xticklabels(df["dataset"])
     ax[0].set_yscale("log")
     ax[0].set_ylabel("same-target adjacent pairs, observed / null")
     ax[0].axhline(1, color="k", lw=0.8)
+    ax[0].legend(fontsize=7, frameon=False)
     ax[1].bar(df["dataset"], df["frac_in_components"], color="#ee7733")
     ax[1].set_ylabel("assigned cells in same-guide components")
     ax[2].bar(df["dataset"], df["misassign_cor"], color="#cc3311")
@@ -379,6 +408,16 @@ def numbers(fish: Path, multi: Path, gate: Path | None) -> None:
                 add(f"{tag}ClonRatio", float(c.loc[ds, "ratio"]), "{:.0f}")
                 add(f"{tag}ClonZ", float(c.loc[ds, "clonality_z"]), "{:.0f}")
                 add(f"{tag}MisCor", float(c.loc[ds, "misassign_cor"]), "{:.2f}")
+                for key, suffix in (
+                    ("ratio_cond", "ClonRatioCond"),
+                    ("ratio_cond_lo", "ClonCondLo"),
+                    ("ratio_cond_hi", "ClonCondHi"),
+                    ("detection_factor", "ClonDetectFactor"),
+                ):
+                    if key in c.columns and pd.notna(c.loc[ds, key]):
+                        v = float(c.loc[ds, key])
+                        # two decimals below 2, where one would hide whether a ratio clears 1
+                        add(f"{tag}{suffix}", v, "{:.2f}" if abs(v) < 2 else "{:.1f}")
     for tag in ("EOneTile", "ETwoPerm"):
         for sdtag in ("Half", "One", "Two"):
             for suffix in ("MinRecipients", "MaxPower", "MaxRecipients"):
@@ -424,8 +463,106 @@ def numbers(fish: Path, multi: Path, gate: Path | None) -> None:
         add("SibRealAgreeCor", j.get("sign_agreement_corrected"), "{:.2f}")
         add("SibRealAgreeUnc", j.get("sign_agreement_uncorrected"), "{:.2f}")
         add("SibRealRCor", j.get("r_corrected"), "{:.2f}")
+    third_pass_macros(add, macros)
     lines = [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in macros.items()]
     (TAB / "numbers.tex").write_text("\n".join(lines) + "\n")
+
+
+def third_pass_macros(add, macros: dict[str, object]) -> None:
+    """Macros for the 2026-10-24 review pass (CRITIQUE.md, NOTEBOOK.md of that date)."""
+    # the published design run on real Perturb-FISH (configs/e0_published_perturb_fish.yaml)
+    e0 = [
+        q
+        for q in RES.glob("*/perturb_fish_calibration.json")
+        if json.loads(q.read_text()).get("targets") and _cfg_get(q.parent, "estimator") == "E0"
+    ]
+    if e0:
+        r = json.loads(sorted(e0, key=lambda q: q.stat().st_mtime)[-1].read_text())
+        add("EZeroRealTests", int(r["n_tests"]))
+        add("EZeroRealAutoHits", int(r["n_autonomous_hits"]))
+        add("EZeroRealSpillHits", int(r["n_spillover_hits"]))
+        add("EZeroRealNtcP", r["ntc_fraction_p_below_0.05"], "{:.3f}")
+        add("EZeroRealNtcQ", r["ntc_fraction_q_below_fdr"], "{:.3f}")
+        add("EZeroRealTargetQ", r["target_fraction_q_below_fdr"], "{:.3f}")
+        add("EZeroRealSpillFdp", r.get("ntc_fdp_spillover"), "{:.2f}")
+
+    # clone-level null against the cell-level null, same strata (results/summary table)
+    cal = RES / "summary" / "real_data_calibration.csv"
+    if cal.exists():
+        d = pd.read_csv(cal)
+        d = d[(d["dataset"] == "perturb_fish") & (d["estimator"] == "E1")]
+        for tag, sel in (
+            ("Clone", d[d["perm_null"] == "clone"] if "perm_null" in d.columns else d.iloc[:0]),
+            ("Cell", d[(d["tile_um"] == 0) & (d.get("perm_null", "cell") == "cell")]),
+        ):
+            if len(sel):
+                row = sel.iloc[-1]
+                add(f"{tag}NullTests", int(row["n_tests"]))
+                add(f"{tag}NullNtcP", float(row["ntc_p05"]), "{:.3f}")
+                add(f"{tag}NullNtcRZero", float(row["ntc_p05_r0"]), "{:.3f}")
+                add(f"{tag}NullSpillFdp", float(row["spill_fdp_ntc"]), "{:.2f}")
+                add(f"{tag}NullSpillHits", int(row["spillover_hits"]))
+
+    # clone linkage radius chosen from the data
+    cr = RES / "clone_radius" / "perturb_fish.csv"
+    crj = RES / "clone_radius" / "perturb_fish.json"
+    if cr.exists() and crj.exists():
+        tab = pd.read_csv(cr).set_index("radius_um")
+        j = json.loads(crj.read_text())
+        add("FishCellNullRatio", float(tab.loc[0.0, "ratio"]), "{:.2f}")
+        add("FishCellNullRatioLo", float(tab.loc[0.0, "ratio_lo"]), "{:.2f}")
+        add("FishCellNullRatioHi", float(tab.loc[0.0, "ratio_hi"]), "{:.2f}")
+        add("FishCloneRadius", int(j["chosen_radius_um"]))
+        add("FishNClones", int(j["n_clones_at_chosen"]))
+        add("FishCellsPerClone", float(j["cells_per_clone"]), "{:.2f}")
+
+    # simulator clonality against the real screens
+    sr = RES / "simulator_realism" / "summary.csv"
+    if sr.exists():
+        d = pd.read_csv(sr).set_index("scenario")
+        for scen, tag in (
+            ("spill", "SimSpill"),
+            ("spill_clonal", "SimClonal"),
+            ("spill_misassign", "SimMisassign"),
+            ("everything", "SimEverything"),
+        ):
+            if scen in d.index:
+                add(f"{tag}Ratio", float(d.loc[scen, "ratio_cell_null"]), "{:.1f}")
+                add(f"{tag}RatioLo", float(d.loc[scen, "ratio_cell_null_lo"]), "{:.1f}")
+                add(f"{tag}RatioHi", float(d.loc[scen, "ratio_cell_null_hi"]), "{:.1f}")
+        macros.setdefault("SimFishObsRatio", macros.get("FishCellNullRatio", "n/a"))
+
+    # stability of the surviving calls across tile size and binning
+    st = RES / "summary" / "call_stability.json"
+    if st.exists():
+        j = json.loads(st.read_text())
+        add("StabNCalls", int(j["n_distinct_calls"]))
+        add("StabNReproduced", int(j["n_reproduced_in_2plus"]))
+        fs = j.get("followup_states", {})
+        add("StabPairsAbsent", int(fs.get("absent", 0)))
+        add("StabPairsNotIdentified", int(fs.get("not_identified", 0)))
+        add("StabPairsIdentNotCalled", int(fs.get("identified_not_called", 0)))
+        add("StabNRuns", len(j.get("runs", [])))
+
+    # recipient cells against independent units
+    ru = RES / "recipient_units" / "perturb_fish.json"
+    if ru.exists():
+        j = json.loads(ru.read_text())
+        for ring, tag in (("ring0", "RZero"), ("ring1", "ROne"), ("ring2", "RTwo")):
+            k = j["by_kind"].get(ring)
+            if k:
+                add(f"Recip{tag}", float(k["median_recipients"]), "{:.0f}")
+                add(f"Donor{tag}", float(k["median_donor_clones"]), "{:.1f}")
+                add(f"ExpEff{tag}", float(k["median_exposure_effect"]), "{:.1f}")
+
+
+def _cfg_get(d: Path, key: str, default: object = None) -> object:
+    f = d / "config.yaml"
+    if not f.exists():
+        return default
+    import yaml
+
+    return (yaml.safe_load(f.read_text()) or {}).get(key, default)
 
 
 def main() -> int:

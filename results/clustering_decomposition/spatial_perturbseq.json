@@ -1,0 +1,36 @@
+{
+  "dataset": "spatial_perturbseq",
+  "n_cells": 229775,
+  "n_assigned": 3557,
+  "guide_call_rate": 0.01548036122293548,
+  "n_edges": 656828,
+  "delaunay_max_edge": 50.0,
+  "n_perm": 100,
+  "same_target_vs_null_all": {
+    "observed": 148.0,
+    "null_mean": 19.11,
+    "null_sd": 4.201719224846473,
+    "ratio": 7.744636316064888,
+    "ratio_lo": 5.481481481481482,
+    "ratio_hi": 12.897603485838781,
+    "z": 30.67553853618325
+  },
+  "same_target_vs_null_assigned": {
+    "observed": 148.0,
+    "null_mean": 130.87,
+    "null_sd": 10.273684142438187,
+    "ratio": 1.130893252846336,
+    "ratio_lo": 0.9767365121267119,
+    "ratio_hi": 1.2988152698551996,
+    "z": 1.6673668143290459
+  },
+  "assigned_pairs_vs_null_all": {
+    "observed": 1524.0,
+    "null_mean": 231.17,
+    "null_sd": 14.018786097104257,
+    "ratio": 6.592550936540209,
+    "ratio_lo": 5.8604114593347445,
+    "ratio_hi": 7.509238728750924,
+    "z": 92.22125161514869
+  }
+}

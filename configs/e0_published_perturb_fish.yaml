@@ -1,0 +1,18 @@
+# The published design, reproduced on real data (C4 side-by-side).
+# Recipients are cells with NO guide call ("unperturbed"), as published analyses use; no strata,
+# no permutation null, no covariates, no clean-control restriction. Compare with
+# configs/e1_perturb_fish_tile250_bins0204060.yaml (the pre-registered calibrated run).
+seed: 0
+estimator: E0
+datasets: [perturb_fish]
+graph:
+  kind: delaunay
+  max_edge_um: 50.0
+  radius_um: 30.0
+distance_bins_um: [0.0, 20.0, 40.0, 60.0]
+strata: [sample, cell_type]
+control_policy: unperturbed
+clean_controls: false
+min_cells: 5
+n_perm: 0
+fdr: 0.1

@@ -27,29 +27,44 @@ interference with explicit, testable assumptions, build a ground-truth simulator
 autonomous, spillover, bleed-through, density, batch, clonal and misassignment effects, and
 benchmark a ladder of estimators against space-blind and ad hoc baselines on five public
 screens spanning four technologies (MERFISH-based Perturb-FISH and Perturb-Multi, microfluidic
-Perturb-DBiT, Visium-based Perturb-map, Stereo-seq Spatial Perturb-seq). Three findings
-organise the results. First, in every in vivo screen, cells carrying the same guide are
-spatially clustered far beyond a stratified permutation null (\FishClonRatio x in Perturb-FISH,
-\MultiClonRatio x in Perturb-Multi on adjacent pairs), and unlabelled neighbours of perturbed
-cells carry the perturbed expression signature (median $r$ = \FishMisCor{} and \MultiMisCor),
-so a missing guide call is not evidence of an unperturbed cell; recipients of spillover must
-carry a confirmed non-target guide. Second, the standard stratified permutation null and heteroskedasticity-robust regression
-standard errors are both anticonservative because exposed recipients share the niche of one
-clone; non-targeting pseudo-targets, run through every estimator as mandatory calibration,
-exceed the nominal false-positive rate (\EOneGlobalNtcPRingZero{} at the first ring in Perturb-FISH,
-\MultiEOneNtcP{} in Perturb-Multi). Local spatial tiles as strata restore calibration
-(\EOneTileNtcP{} at $p<0.05$) but identify only \EOneTileNTests{} of \EOneGlobalNTests{} tests, and
-with them no autonomous (\EOneTileAutoHits) and \EOneTileSpillHits{} spillover calls survive: in a
-clonal screen even the "autonomous" contrast of a clone against distant controls is a niche
-contrast. Regression adjustment with a spatial basis, with or without a permutation null,
+Perturb-DBiT, Visium-based Perturb-map, Stereo-seq Spatial Perturb-seq). Four findings
+organise the results. First, the published design fails on the published data: run on
+Perturb-FISH with its own definitions it returns \EZeroRealAutoHits{} autonomous and
+\EZeroRealSpillHits{} spillover calls at $q<0.1$, while its non-targeting pseudo-targets are
+called at \EZeroRealNtcQ{} against \EZeroRealTargetQ{} for real targets, so the
+non-targeting-estimated false discovery proportion is \EZeroRealSpillFdp{} and the signal belongs
+to the neighbourhood rather than to the perturbation. Second, in four of the five screens cells
+carrying the same target are spatially clustered once guide detection is held fixed
+(\FishClonRatioCond x in Perturb-FISH, \MultiClonRatioCond x in Perturb-Multi on adjacent pairs),
+and unlabelled neighbours of perturbed cells carry the perturbed expression signature
+(median $r$ = \FishMisCor{} and \MultiMisCor), so a missing guide call is not evidence of an
+unperturbed cell and recipients of spillover must carry a confirmed non-target guide. The
+clustering statistic must say what it holds fixed: a null that randomises detection together with
+identity inflates these ratios by \FishClonDetectFactor{} to \StereoClonDetectFactor{} times, and
+in Spatial Perturb-seq all of the apparent clustering is detection clustering (conditional ratio
+\StereoClonRatioCond, interval \StereoClonCondLo{} to \StereoClonCondHi). Nor can clonal growth be
+separated from guide miscalling as its cause: on the simulator, misassignment with no clonality
+planted manufactures \SimMisassignRatio{} times apparent clustering on the statistic that gives
+\SimFishObsRatio{} times on Perturb-FISH. Third, the standard stratified permutation null and
+heteroskedasticity-robust regression standard errors are both anticonservative, because exposure
+is clumped while the null scatters it; non-targeting pseudo-targets, run through every estimator
+as mandatory calibration, exceed the nominal false-positive rate (\EOneGlobalNtcPRingZero{} at the
+first ring in Perturb-FISH, \MultiEOneNtcP{} in Perturb-Multi). Randomising whole clones rather
+than cells removes about half of the first-ring excess (\CellNullNtcRZero{} to
+\CloneNullNtcRZero) while keeping \CloneNullTests{} of \CellNullTests{} tests; local spatial tiles
+as strata reach nominal (\EOneTileNtcP{} at $p<0.05$) but identify only \EOneTileNTests{} of
+\EOneGlobalNTests{} tests, and with them no autonomous (\EOneTileAutoHits) and
+\EOneTileSpillHits{} spillover calls survive, neither of which is reproduced when the tile size or
+the binning changes (\StabNReproduced{} of \StabNCalls{} calls across \StabNRuns{} runs).
+Regression adjustment with a spatial basis, with or without a permutation null,
 fails the pre-registered calibration gate on the simulator under clonal assignment
 (false positives of 0.15 to 0.29 in the 30 to 60~$\mu$m ring across its variants); with a stratified
 permutation null its non-targeting rates on Perturb-FISH are nominal at every ring
 (\FishNtcPAuto, \FishNtcPRingZero, \FishNtcPRingOne, \FishNtcPRingTwo) and its calls collapse
 to \FishAutoHits{} autonomous and \FishSpillHits{} spillover at $q<0.1$ (non-targeting
 expectation about 8 and 0), with a minor bleed-through component (first-ring variance
-explained minus last ring \FishArtifactFrac) and a hypothesis ranking led by \FishTopTarget. Third, the published
-neighbour $t$-test design has false discovery proportions of 0.3 to 0.6 on the simulator, a
+explained minus last ring \FishArtifactFrac) and a hypothesis ranking led by \FishTopTarget. Fourth, the published
+neighbour $t$-test design has false discovery proportions of 0.3 to 0.6 on the simulator too, a
 graph neural network ranks planted spillover well (AUROC about 0.9) with unusable intervals,
 and a power analysis on the Perturb-FISH geometry shows that calibrated detection of even large
 outer-ring spillover (log fold changes with standard deviation 2 on a fifth of the panel, for
@@ -100,31 +115,68 @@ in general but has a testable implication: non-targeting guides, treated as pseu
 must yield null autonomous and spillover estimates at the nominal rate. Every analysis below
 reports this check.
 
-\subsection{Same-guide cells cluster in every in vivo screen}
-Figure~\ref{fig:clonality} summarises the audit. On the pruned Delaunay graph, pairs of
-adjacent cells sharing a target are \FishClonRatio{} times more frequent than under the
-stratified permutation null in Perturb-FISH ($z$ = \FishClonZ), \MultiClonRatio{} times in
-Perturb-Multi ($z$ = \MultiClonZ), with Perturb-map lesions (by construction), Perturb-DBiT
-pixels and Spatial Perturb-seq showing the same pattern at lower magnitude. The excess is
-guide-specific (same-target-other-guide pairs are enriched 1.2 to 1.5 times in Perturb-FISH,
-against 4 to 5 times for the same guide) and, in Perturb-FISH, flat
-over 0 to 100~$\mu$m, the signature of clonal growth of transduced tumour cells rather than of
-first-ring barcode misassignment. Unassigned cells adjacent to cells of target $g$ are shifted
-towards $g$'s autonomous profile (median correlation \FishMisCor{} over 30 targets in
-Perturb-FISH, \MultiMisCor{} over 60 in Perturb-Multi). With guide-call rates of 5\% (Perturb-FISH) and 10\% (Perturb-Multi),
-most unassigned neighbours of a perturbed cell are undetected siblings. Spillover recipients
-and controls must therefore carry a confirmed guide other than $g$ (non-targeting by default).
+\subsection{Same-target cells cluster in four of five screens, and guide detection clusters too}
+Figure~\ref{fig:clonality} summarises the audit. The clustering statistic has to say what it
+holds fixed. Permuting target labels over every cell in a stratum randomises which cells share a
+target and, at the same time, which cells carry a guide call at all; since detection is itself
+spatially clustered, that null charges detection clustering to clonal growth. We therefore report
+the statistic against a null that holds the assigned pattern fixed and permutes target labels
+only among cells carrying a targeting guide, and report the detection factor separately
+(Section 5.1 of \texttt{docs/estimands.md}).
+
+On the pruned Delaunay graph, adjacent pairs sharing a target are \FishClonRatioCond{} times more
+frequent than under that null in Perturb-FISH (95\% interval \FishClonCondLo{} to
+\FishClonCondHi) and \MultiClonRatioCond{} times in Perturb-Multi (\MultiClonCondLo{} to
+\MultiClonCondHi), with detection clustering adding a further \FishClonDetectFactor{} and
+\MultiClonDetectFactor{} times; the unconditional ratios, which earlier versions of this
+manuscript reported, are \FishClonRatio{} and \MultiClonRatio{} times. Perturb-map lesions cluster
+by construction (\MapClonRatioCond) and Perturb-DBiT pixels mildly (\DbitClonRatioCond). Spatial
+Perturb-seq is the exception: its apparent \StereoClonRatio{} times clustering is
+\StereoClonDetectFactor{} times detection clustering, and conditional on detection the ratio is
+\StereoClonRatioCond{} (\StereoClonCondLo{} to \StereoClonCondHi), consistent with no same-target
+clustering. The excess in Perturb-FISH is guide-specific (same-target-other-guide pairs enriched
+1.2 to 1.5 times, against 4 to 5 times for the same guide) and flat over 0 to 100~$\mu$m.
+
+Flatness was previously read as the signature of clonal growth rather than first-ring barcode
+misassignment. That reading does not survive the simulator: with no clonality planted at all, the
+misassignment scenario produces \SimMisassignRatio{} times apparent same-label clustering
+(\SimMisassignRatioLo{} to \SimMisassignRatioHi) on the statistic that gives
+\SimFishObsRatio{} times on Perturb-FISH, because a mislabelled neighbour carries its donor's
+label. Clustering and misassignment are therefore not independent pieces of evidence, and we do
+not attribute the observed clustering to clonal growth. Either way the design consequence is the
+same, and is reinforced: unassigned cells adjacent to cells of target $g$ are shifted towards
+$g$'s autonomous profile (median correlation \FishMisCor{} over 30 targets in Perturb-FISH,
+\MultiMisCor{} over 60 in Perturb-Multi), guide-call rates are 5\% (Perturb-FISH) and 10\%
+(Perturb-Multi), and detection is spatially clustered, so a missing guide call is neither
+evidence of an unperturbed cell nor a spatially random event. Spillover recipients and controls
+must carry a confirmed guide other than $g$ (non-targeting by default).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_clonality.png}
-\caption{Same-guide clustering across datasets. Left: observed over expected same-target
-adjacent pairs on the pruned Delaunay graph (log scale). Middle: fraction of guide-assigned
-cells in same-guide connected components of size two or more. Right: median correlation
-between a target's autonomous profile and the profile of unassigned cells adjacent to it.
-Source: \texttt{reports/audit/*/clonality.json}.}
+\caption{Same-target clustering across datasets. Left: observed over expected same-target
+adjacent pairs on the pruned Delaunay graph (log scale), against a null that randomises guide
+detection together with guide identity (grey) and against one that holds detection fixed (blue,
+with 95\% intervals). Middle: fraction of guide-assigned cells in same-guide connected components
+of size two or more. Right: median correlation between a target's autonomous profile and the
+profile of unassigned cells adjacent to it. Source: \texttt{reports/audit/*/clonality.json} and
+\texttt{results/clustering\_decomposition/}.}
 \label{fig:clonality}
 \end{figure}
+
+\subsection{The published design, run on the published data}
+\label{sec:ezeroreal}
+The simulator says the neighbour $t$-test has a false discovery proportion of 0.3 to 0.6
+(Section~\ref{sec:bench}). A simulator is the authors' own object, so we also ran that design on
+Perturb-FISH itself, exactly as published analyses define it: recipients are cells with no
+targeting guide call, with no strata, no permutation null, no covariates and no clean-control
+restriction (\texttt{configs/e0\_published\_perturb\_fish.yaml}). Over \EZeroRealTests{} tests it
+returns \EZeroRealAutoHits{} autonomous and \EZeroRealSpillHits{} spillover calls at $q<0.1$. Its
+own non-targeting pseudo-targets reach $p<0.05$ in \EZeroRealNtcP{} of their tests and $q<0.1$ in
+\EZeroRealNtcQ, against \EZeroRealTargetQ{} for the real targets: a non-targeting guide produces
+the effect slightly more often than a real one, the non-targeting-estimated false discovery
+proportion is \EZeroRealSpillFdp, and the signal is a property of the neighbourhood rather than of
+the perturbation. Nothing about this conclusion depends on the simulator.
 
 \subsection{Global permutation nulls are anticonservative; a spatial basis restores calibration}
 Figure~\ref{fig:calib} shows the non-targeting calibration of each estimator configuration on
@@ -132,8 +184,13 @@ the two single-cell MERFISH datasets. The stratified difference in means (E1) wi
 sample $\times$ cell type and a studentized permutation null gives \EOneGlobalNtcPRingZero{} of
 first-ring NTC tests at $p<0.05$ in Perturb-FISH and \MultiEOneNtcP{} of autonomous NTC
 tests in Perturb-Multi. The mechanism is spatial autocorrelation of expression: the few
-recipients exposed to a given target sit around one clone and share its niche, while the
-permutation null compares them with NTC cells anywhere in the section. Spatial tiles as
+recipients exposed to a given target sit in a clumped exposure field, while the permutation
+null scatters that field over the section. The clumping is not mainly clone-mateship: counting
+units rather than cells at the calibrated linkage radius (Section~\ref{sec:clonenull}), the
+median Perturb-FISH target has \RecipRZero, \RecipROne{} and \RecipRTwo{} eligible recipients in
+the first three rings drawn from \DonorRZero, \DonorROne{} and \DonorRTwo{} distinct donor
+clones, so recipient cells per donor clone are \ExpEffRZero, \ExpEffROne{} and \ExpEffRTwo. The
+remainder is regional, which is why only local strata reach nominal. Spatial tiles as
 strata restore calibration (2.5 to 3.8\% at $p<0.05$ at 150 to 400~$\mu$m) at the cost of
 almost all identified tests, including the autonomous ones: in a clonal tumour screen the
 "autonomous" contrast of a clone against distant control cells is as confounded by niche as
@@ -151,6 +208,36 @@ controls, the 150-centre basis gives \MultiNtcPRingTwo{} for that ring and \Mult
 the autonomous contrast. E2 is therefore an
 exploratory estimator in this paper: its counts are shown with the NTC-scaled expectation and
 the implied false discovery proportion, never alone.
+
+\subsection{The clone, not the cell, as the randomisation unit}
+\label{sec:clonenull}
+If the null fails because exposure is clumped, the remedy is to randomise at the unit that
+received the guide. We define a clone as a single-linkage connected component of same-label cells
+within a stratum and re-randomise which guide each clone carries, leaving every clone's position,
+size and shape as observed, so each null draw has an exposure field as clumped as the data; at
+linkage radius 0 the scheme reduces to the cell-level permutation, so the two nest. The radius is
+chosen from the data as the smallest at which the observed same-label adjacency is no longer above
+what the clone null produces: the cell-level null under-predicts it by \FishCellNullRatio{} times
+(\FishCellNullRatioLo{} to \FishCellNullRatioHi) and the rule selects
+\FishCloneRadius~$\mu$m, giving \FishNClones{} clones of \FishCellsPerClone{} cells on average.
+With few treated clusters, cluster-robust variances and the wild cluster bootstrap are both
+unreliable while cluster-level randomisation inference remains valid
+\citep{mackinnon2020randomization}, which is why this is a null rather than a clustered standard
+error; the clustered-standard-error variant (E2 with tile clusters, amendment A6) does fail its
+gate.
+
+The clone null helps and does not cure. On Perturb-FISH with the same estimator and the same
+global strata, changing only the null takes the non-targeting rate at $p<0.05$ from
+\CellNullNtcP{} to \CloneNullNtcP{} overall and from \CellNullNtcRZero{} to \CloneNullNtcRZero{}
+in the first ring, and the spillover false discovery proportion from \CellNullSpillFdp{} to
+\CloneNullSpillFdp, while keeping \CloneNullTests{} of the \CellNullTests{} tests that the
+cell-level null identifies. Tile strata reach \EOneTileNtcP{} but identify \EOneTileNTests{}. On
+the simulator under clonal assignment the clone null improves outer-ring interval coverage from
+0.908 to 0.922 and lowers the planted-null false-positive rate from 0.035 to 0.015 (0.925 to
+0.936 and 0.018 to 0.009 in the everything scenario), while tile strata identify no test at all
+at 40,000 cells; spillover power stays at zero for both. Roughly half of the first-ring excess is
+clustered exposure, which a design-based null removes without discarding data, and the rest is
+regional confounding, which only local strata remove and which costs most of the tests.
 
 \begin{figure}[t]
 \centering
@@ -205,7 +292,17 @@ $q<0.1$ and false discovery proportion, by scenario and estimator. Source:
 Under the calibrated configuration (E1, 250~$\mu$m tiles, NTC recipients, clean controls),
 Perturb-FISH yields \EOneTileAutoHits{} autonomous and \EOneTileSpillHits{} spillover calls at
 $q<0.1$ over \EOneTileNTests{} identified tests; the pre-registered hypotheses H2 and H3 are not
-supported. Under the exploratory configuration (E2 with spatial basis and the stratified permutation
+supported. Those few calls should not be read as findings either. Tile size and the distance
+binning are tuning parameters, and across the four calibrated runs they give 0, 2, 3 and 10
+unique spillover calls. Comparing the called sets test by test
+(\texttt{scripts/call\_stability.py}), \StabNCalls{} call rows arise across the
+\StabNRuns{} runs and \StabNReproduced{} are reproduced in two or more of them; every pairwise
+overlap between runs differing in a knob is empty. Of the \StabNRuns{} times \StabNCalls{} minus
+\StabNCalls{} pairs of a call with another run, \StabPairsAbsent{} cannot be compared because that
+distance interval does not exist in the other binning, \StabPairsNotIdentified{} were not
+identified there and \StabPairsIdentNotCalled{} were identified and not called. One of the ten
+calls in the bin-sensitivity run is a non-targeting pseudo-target. We therefore report no
+reproducible spillover call in Perturb-FISH under any calibrated configuration. Under the exploratory configuration (E2 with spatial basis and the stratified permutation
 null), whose non-targeting rates on this dataset are nominal (\FishNtcPAuto{} autonomous,
 \FishNtcPRingZero{}, \FishNtcPRingOne{}, \FishNtcPRingTwo{} by ring), the same dataset gives
 \FishAutoHits{} autonomous calls over \FishNTests{} tests against a non-targeting expectation of
@@ -352,14 +449,33 @@ spillover profiles with 95\% intervals, and the autonomous profile. Source:
 \section{Discussion and limitations}
 \label{sec:limits}
 \begin{itemize}
-\item Clonal and delivery-driven clustering of same-guide cells is the first-order structure
-of in vivo spatial screens. It invalidates "unassigned neighbour" designs and, through niche
-sharing, biases autonomous estimates as well. We handle it by recipient eligibility and a
-spatial basis; the undetected-sibling model of Section~\ref{sec:sibling} works on the
+\item Clustering of same-guide cells is the first-order structure of in vivo spatial screens in
+four of the five examined. It invalidates "unassigned neighbour" designs and, through niche
+sharing, biases autonomous estimates as well. We handle it by recipient eligibility, a clone-level
+null and a spatial basis; the undetected-sibling model of Section~\ref{sec:sibling} works on the
 simulator but is not identified on these data.
+\item We cannot tell clonal growth from guide miscalling as the source of that clustering. On the
+simulator, misassignment with no clonality planted manufactures \SimMisassignRatio{} times
+apparent same-label clustering (\SimMisassignRatioLo{} to \SimMisassignRatioHi) on the statistic
+that gives \SimFishObsRatio{} times on Perturb-FISH, while the planted clonal scenario gives
+\SimClonalRatio{} times. The clustering and the misassignment signature measured in the real
+screens are therefore not independent evidence for clonal growth. The design consequence
+(recipients must carry a confirmed non-target guide) holds under either reading.
+\item Clustering statistics must say what they hold fixed. Our earlier ratios used a null that
+randomised guide detection together with guide identity and overstated clonality by 1.0 to 6.6
+times across these datasets; in Spatial Perturb-seq the whole effect was detection clustering.
+Detection clustering is a finding in itself: a cell without a guide call is not a spatially random
+cell.
+\item Perturb-FISH, which carries the primary analysis, is a single tissue section
+($n$ samples $=1$). Assumption A1 has no observable implication within it, the sample stratum is
+vacuous and there is no biological replication. Non-targeting calibration rests on 4 pseudo-targets
+there and on 1 (112 cells) in Spatial Perturb-seq, so the latter's calibration numbers are
+indicative only.
 \item No estimator in the ladder is both calibrated and powered under clonal assignment: E1
-with local tiles is calibrated and finds nothing; E2 variants keep power and fail the
-simulator gate. The first ring (0 to 15~$\mu$m) is anticonservative for E1 with global strata,
+with local tiles is calibrated and finds nothing; the clone-level null keeps the data and removes
+about half the first-ring excess without reaching nominal; E2 variants keep power and fail the
+simulator gate. The calls that do survive tile strata are not reproducible across tile size or
+binning (\StabNReproduced{} of \StabNCalls). The first ring (0 to 15~$\mu$m) is anticonservative for E1 with global strata,
 for E2 with analytic standard errors and for E3; only the permutation null brings it to the
 nominal rate on Perturb-FISH.
 We make no spillover claim from these data.

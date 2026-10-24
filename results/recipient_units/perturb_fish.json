@@ -1,0 +1,43 @@
+{
+  "dataset": "perturb_fish",
+  "clone_radius_um": 25.0,
+  "n_targets": 34,
+  "by_kind": {
+    "autonomous": {
+      "median_recipients": 20.5,
+      "median_recipient_clones": 20.5,
+      "median_design_effect": 1.0,
+      "max_recipient_clones": 91,
+      "median_donor_clones": 20.5,
+      "median_exposure_effect": 1.0,
+      "max_donor_clones": 91
+    },
+    "ring0": {
+      "median_recipients": 2.0,
+      "median_recipient_clones": 2.0,
+      "median_design_effect": 1.0,
+      "max_recipient_clones": 6,
+      "median_donor_clones": 2.0,
+      "median_exposure_effect": 1.0,
+      "max_donor_clones": 6
+    },
+    "ring1": {
+      "median_recipients": 6.0,
+      "median_recipient_clones": 6.0,
+      "median_design_effect": 1.0,
+      "max_recipient_clones": 29,
+      "median_donor_clones": 5.5,
+      "median_exposure_effect": 1.1635,
+      "max_donor_clones": 25
+    },
+    "ring2": {
+      "median_recipients": 27.0,
+      "median_recipient_clones": 24.5,
+      "median_design_effect": 1.091,
+      "max_recipient_clones": 96,
+      "median_donor_clones": 18.5,
+      "median_exposure_effect": 1.4220000000000002,
+      "max_donor_clones": 73
+    }
+  }
+}

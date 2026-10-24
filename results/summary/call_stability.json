@@ -1,0 +1,62 @@
+{
+  "runs": [
+    {
+      "run": "8c106a7091",
+      "tile_um": 250,
+      "bins": "0/15/30/60",
+      "n_identified": 8000,
+      "n_calls": 4,
+      "n_calls_autonomous": 0,
+      "n_calls_spillover": 4,
+      "n_calls_ntc_pseudotarget": 0
+    },
+    {
+      "run": "a16b3fdbc3",
+      "tile_um": 150,
+      "bins": "0/15/30/60",
+      "n_identified": 4000,
+      "n_calls": 0,
+      "n_calls_autonomous": 0,
+      "n_calls_spillover": 0,
+      "n_calls_ntc_pseudotarget": 0
+    },
+    {
+      "run": "055d929ee0",
+      "tile_um": 400,
+      "bins": "0/15/30/60",
+      "n_identified": 15000,
+      "n_calls": 6,
+      "n_calls_autonomous": 0,
+      "n_calls_spillover": 6,
+      "n_calls_ntc_pseudotarget": 0
+    },
+    {
+      "run": "af478b8e52",
+      "tile_um": 250,
+      "bins": "0/10/20/40/60",
+      "n_identified": 5000,
+      "n_calls": 22,
+      "n_calls_autonomous": 0,
+      "n_calls_spillover": 22,
+      "n_calls_ntc_pseudotarget": 2
+    }
+  ],
+  "n_distinct_calls": 32,
+  "n_reproduced_in_2plus": 0,
+  "n_in_all_runs": 0,
+  "pairwise_overlap": {
+    "8c106a7091|a16b3fdbc3": 0,
+    "8c106a7091|055d929ee0": 0,
+    "8c106a7091|af478b8e52": 0,
+    "a16b3fdbc3|055d929ee0": 0,
+    "a16b3fdbc3|af478b8e52": 0,
+    "055d929ee0|af478b8e52": 0
+  },
+  "followup_states": {
+    "absent": 76,
+    "called": 32,
+    "identified_not_called": 8,
+    "not_identified": 12
+  },
+  "n_call_run_pairs_identified_not_called": 8
+}

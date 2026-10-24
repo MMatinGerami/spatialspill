@@ -1,0 +1,5 @@
+scenario,geometry,planted_clonal_radius_um,planted_clonal_size,planted_clones,cells_per_planted_clone,ratio_cell_null,ratio_cell_null_lo,ratio_cell_null_hi,calibrated_radius_um,n_clones_at_calibrated,ratio_at_calibrated
+spill,perturb_fish,0.0,1,3200,1.0,1.254,0.934,1.696,0.0,3200,1.254
+spill_clonal,perturb_fish,40.0,6,533,5.08,19.446,17.285,22.327,100.0,647,1.107
+spill_misassign,perturb_fish,0.0,1,3200,1.0,9.543,7.701,11.576,100.0,3099,1.079
+everything,perturb_fish,40.0,6,533,5.08,19.26,17.134,23.444,100.0,648,1.104

@@ -1,0 +1,13 @@
+scenario,rep,seconds,n_cells,n_perturbed,n_ntc,n_misassigned,median_ntc_recipients_per_target
+no_effect,0,48.5,40000,2557,643,0,33.0
+no_effect,1,45.8,40000,2566,634,0,27.0
+no_effect,2,46.0,40000,2516,684,0,30.0
+spill,0,46.2,40000,2557,643,0,33.0
+spill,1,49.4,40000,2566,634,0,27.0
+spill,2,46.8,40000,2516,684,0,30.0
+spill_clonal,0,50.4,40000,2198,512,0,4.0
+spill_clonal,1,63.3,40000,1994,667,0,8.0
+spill_clonal,2,66.8,40000,2125,555,0,4.0
+everything,0,68.4,40000,2255,529,74,4.0
+everything,1,93.7,40000,2057,685,81,8.0
+everything,2,86.5,40000,2188,583,91,5.0

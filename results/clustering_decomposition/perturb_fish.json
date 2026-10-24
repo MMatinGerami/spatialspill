@@ -1,0 +1,36 @@
+{
+  "dataset": "perturb_fish",
+  "n_cells": 187215,
+  "n_assigned": 4387,
+  "guide_call_rate": 0.02343295141949096,
+  "n_edges": 558826,
+  "delaunay_max_edge": 50.0,
+  "n_perm": 100,
+  "same_target_vs_null_all": {
+    "observed": 223.0,
+    "null_mean": 14.58,
+    "null_sd": 3.7340367302733246,
+    "ratio": 15.294924554183813,
+    "ratio_lo": 10.113378684807264,
+    "ratio_hi": 26.312684365781713,
+    "z": 55.81626937685319
+  },
+  "same_target_vs_null_assigned": {
+    "observed": 223.0,
+    "null_mean": 26.1,
+    "null_sd": 5.129632668440433,
+    "ratio": 8.544061302681992,
+    "ratio_lo": 6.194444444444445,
+    "ratio_hi": 14.410339256865914,
+    "z": 38.3848148058258
+  },
+  "assigned_pairs_vs_null_all": {
+    "observed": 567.0,
+    "null_mean": 309.35,
+    "null_sd": 17.503462860851624,
+    "ratio": 1.8328753838694034,
+    "ratio_lo": 1.653061224489796,
+    "ratio_hi": 2.0491507047343696,
+    "z": 14.71994439318987
+  }
+}

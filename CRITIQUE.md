@@ -266,3 +266,166 @@ expectation of 0.7, with calibration intact and zero autonomous hits; the manusc
 the miss as such. Ten calls out of 1,000 tests is consistent with a weak signal or with the
 residual anticonservativeness seen everywhere; it does not support a spillover claim and the
 text does not make one.
+
+## Strict external review, 2026-10-24 (third pass)
+
+Objections written as a referee who concedes nothing, in the order that decides whether the work
+stands. Each one records what was done about it, with the script and the result directory that
+produced every number. Four objections were sustained and changed the paper; one was tested and
+dismissed; three are conceded and unfixable with these datasets.
+
+### O1 (sustained; the first finding is rewritten). "Your clustering ratios are not measures of clonality."
+
+The audit statistic compares the observed number of graph edges joining two cells with the same
+target against a null that permutes target labels over every cell in the stratum. That null
+randomises two things at once: which cells share a target, and which cells carry a guide call at
+all. Guide detection is itself spatially clustered, so the ratio charges detection clustering to
+clonal growth. Decomposed by holding the assigned / unassigned pattern fixed
+(`scripts/clustering_decomposition.py`, results/clustering_decomposition/, 100 permutations,
+Delaunay graph pruned as in the audit, target labels, NTC and unassigned excluded):
+
+| dataset | targeting-guide rate | ratio, detection randomised | ratio, detection fixed (95%) | detection factor |
+|---|---|---|---|---|
+| Perturb-FISH | 0.023 | 15.3 | 8.5 (6.2 to 14.4) | 1.8 |
+| Perturb-Multi | 0.090 | 137.4 | 59.8 (54.6 to 66.3) | 2.3 |
+| Spatial Perturb-seq | 0.016 | 7.7 | 1.1 (0.98 to 1.3) | 6.6 |
+| Perturb-map | 0.222 | 1.6 | 1.6 (1.5 to 1.6) | 1.0 |
+| Perturb-DBiT | 0.216 | 1.5 | 1.3 (1.3 to 1.4) | 1.1 |
+
+Sustained. Every clustering ratio previously reported was an upper bound, inflated by 1.0 to 6.6
+times. The conditional ratio replaces it everywhere. The claim that same-guide cells are
+clustered **in every** in vivo screen is withdrawn for Spatial Perturb-seq: its interval covers
+1, and what was reported as 7.7 times clustering is 6.6 times detection clustering. Detection
+clustering is now reported in its own right, because it carries its own consequence: a cell
+without a guide call is not a spatially random cell, which supports ADR-003 for a second reason
+independent of clonality.
+
+### O2 (sustained; the central claim had no real-data test). "You never ran the design you say is invalid on the data you say it was used on."
+
+The false discovery proportion of 0.3 to 0.6 for the published neighbour t-test came from the
+simulator alone. A referee is entitled to answer that the simulator is the author's own object.
+The published design was therefore run on Perturb-FISH itself, with the published recipient
+definition (cells with no targeting guide call), no strata, no permutation null, no covariates
+and no clean-control restriction (`configs/e0_published_perturb_fish.yaml`, run
+results/d684642668):
+
+- 4,243 autonomous and 6,519 spillover calls at q < 0.1 over 38,500 tests;
+- non-targeting pseudo-targets reach p < 0.05 in 54.7% of their tests and q < 0.1 in 52.4%;
+- the non-targeting-estimated false discovery proportion is 1.0 for both kinds;
+- the real targets are called at 31.2%, which is **lower** than the non-targeting rate.
+
+Sustained, and it strengthens the paper: the entire signal of that design is a property of the
+neighbourhood, not of the perturbation, since a non-targeting guide produces it slightly more
+often than a real one. The claim no longer rests on the simulator.
+
+### O3 (sustained; the surviving calls are withdrawn). "Are your two calls findings, or are they the tile size?"
+
+Tile size and the distance binning are tuning parameters, not hypotheses. Across the four
+calibrated Perturb-FISH runs they give 0, 2, 3 and 10 unique spillover calls. The called sets
+were compared test by test (`scripts/call_stability.py`, results/summary/call_stability.*):
+
+- 32 call rows across the four runs, **none reproduced in two or more runs**; every pairwise
+  overlap between runs differing in a knob is 0;
+- of the 96 (call, other run) pairs, 76 cannot be compared because that distance interval does
+  not exist in the other binning, 12 were not identified there, and 8 were identified and not
+  called. There is no pair where the same call appears twice;
+- one of the 10 calls in the bin-sensitivity run is a non-targeting pseudo-target.
+
+Sustained. The calls are reported as not reproducible and are no longer presented as findings.
+The pre-registered hypotheses H2 and H3 were already unsupported; this removes the remainder.
+
+### O4 (sustained in part; the mechanism was wrong). "You diagnosed clustered exposure and then fixed it by discarding 92% of your tests. Why is the cell still the unit?"
+
+The diagnosis was that the null is anticonservative because exposed recipients share one clone's
+niche. If that is the mechanism, the fix is to randomise at the unit that received the guide, not
+to shrink every comparison to a tile. Three things were done.
+
+1. **A clone-level randomisation null** (`src/spatialspill/clones.py`, E1 with
+   `perm_null: clone`). A clone is a single-linkage component of same-label cells inside a
+   stratum; the null re-randomises which guide each clone carries and leaves every clone's
+   position, size and shape as observed, so null draws are as clumped as the data. The linkage
+   radius is chosen from the data (`scripts/calibrate_clone_radius.py`: the smallest radius at
+   which the observed same-label adjacency is no longer above the clone null; 25 um on
+   Perturb-FISH, 8,255 clones from 9,374 labelled cells). At radius 0 the scheme reduces to the
+   cell-level permutation, so the two nest. Clustered standard errors were not used instead
+   because with few treated clusters they and the wild cluster bootstrap are both unreliable
+   while cluster-level randomisation inference stays valid (MacKinnon and Webb 2020,
+   doi:10.1016/j.jeconom.2020.04.024); the clustered-SE variant already in the project (E2 with
+   `cluster_tile_um`) does indeed fail its gate: planted-null false-positive rates of 0.20 and
+   0.17 at the first and outer ring in the everything scenario, against 0.11 and 0.10 for the
+   same estimator without clustering.
+
+2. **It helps and it is not a cure.** Non-targeting false-positive rate at p < 0.05 on
+   Perturb-FISH, same estimator and same global strata, only the null changed:
+
+   | null | tests identified | NTC p<0.05, all | NTC p<0.05, first ring | spillover NTC-FDP |
+   |---|---|---|---|---|
+   | cell-level (5d30bb4682) | 47,500 | 0.083 | 0.134 | 0.71 |
+   | clone-level, 25 um (67bceb13b6) | 45,000 | 0.067 | 0.096 | 0.57 |
+   | tile strata, 250 um (8c106a7091) | 4,000 | 0.036 | not identified | 0 |
+
+   The clone null removes about half of the excess over nominal at the first ring while keeping
+   95% of the tests, and it is still not calibrated. On the simulator under clonal assignment it
+   improves interval coverage (0.908 to 0.922 in the outer ring, and 0.925 to 0.936 in the
+   everything scenario) and lowers the null false-positive rate (0.035 to 0.015, 0.018 to 0.009),
+   while tile strata identify nothing at all at 40,000 cells (results/9f59fe0bff). It does not
+   restore power: spillover power stays at 0 in both.
+
+3. **The stated mechanism does not hold for Perturb-FISH.** Counting units rather than cells
+   (`scripts/recipient_units.py`, results/recipient_units/), the median target has 2, 6 and 27
+   eligible recipients in rings 0, 1 and 2, drawn from 2, 5.5 and 18.5 distinct donor clones, so
+   recipient cells per donor clone are 1.0, 1.2 and 1.4 and recipient cells per recipient clone
+   are 1.0, 1.0 and 1.1. Recipients are **not** mostly clone-mates and mostly do not share a
+   single donor clone's niche.
+
+Sustained in part. Clustered exposure is real and accounts for roughly half the miscalibration,
+which is why the clone null helps; the rest is regional confounding, which is why only local
+strata calibrate and why the cost in tests is unavoidable with this design. The paper's sentence
+"because exposed recipients share one clone's niche" is replaced by this decomposition.
+
+### O5 (tested and dismissed). "Your calibration gate is easy: you plant clones of six cells and claim the data are far worse."
+
+Measured with the same statistic on both sides (`scripts/simulator_realism.py`,
+results/simulator_realism/; observed over expected same-label adjacency under the cell-level null,
+exposure labels, Perturb-FISH geometry):
+
+| scenario | planted clones | ratio (95%) |
+|---|---|---|
+| spill, independent assignment | one cell each | 1.25 (0.93 to 1.70) |
+| spill_clonal, 6 cells in 40 um | 533 | 19.4 (17.3 to 22.3) |
+| spill_misassign, no clonality planted | one cell each | 9.5 (7.7 to 11.6) |
+| everything | 533 | 19.3 (17.1 to 23.4) |
+
+Perturb-FISH on the same statistic is 3.2. The planted clonal regime is about six times harsher
+than the screen it stands in for, so the gate failures reported under clonal assignment are
+conservative rather than flattering. Dismissed.
+
+The second row of that table is a finding in its own right and is now in the discussion:
+misassignment alone, with no clonality planted at all, manufactures 9.5 times apparent same-label
+clustering, because a mislabelled neighbour carries its donor's label. The clustering measured in
+the real screens and the misassignment signature measured in the same screens are therefore not
+independent pieces of evidence, and the observed clustering cannot be attributed to clonal growth
+rather than guide miscalling on the evidence here. The first finding is stated accordingly.
+
+### O6, O7, O8 (conceded, not fixable with these data)
+
+- **One section.** Perturb-FISH, the dataset carrying the primary analysis, has
+  `n_samples = 1`. Assumption A1 (no interference between samples) has no observable implication
+  within it, the sample stratum is vacuous, and there is no biological replication. Every
+  Perturb-FISH number is one tissue section.
+- **Calibration rests on few pseudo-targets.** Perturb-FISH has 4 non-targeting guides,
+  Spatial Perturb-seq has 1 (112 cells). A non-targeting-estimated false discovery proportion
+  from one pseudo-target is a point with no precision, and the Spatial Perturb-seq calibration
+  numbers should be read as indicative only.
+- **E4 still reports no uncertainty**, so its ranking (AUROC about 0.9) cannot be turned into
+  calls, and the power analysis remains one geometry and one panel.
+
+### What a reader should take from the three passes
+
+The negative result is stronger after this pass than before it, and for a better reason. The
+published design fails on the real data by its own non-targeting control, not only in
+simulation. Nothing survives the tuning knobs. The reason the standard null fails is now
+decomposed into a clustered-exposure part, which a clone-level randomisation null fixes about
+half of while keeping the data, and a regional part, which only local strata fix and which costs
+92% of the tests. And the clustering that motivated the whole design is partly, perhaps largely,
+a guide-calling artifact rather than clonal growth.

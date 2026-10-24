@@ -16,25 +16,34 @@ the committed results) and `results/summary/` for the aggregated tables.
 
 ## Findings in one paragraph
 
-In every public in vivo spatial CRISPR screen examined (Perturb-FISH tumour, Perturb-Multi
-liver, Perturb-map, Perturb-DBiT, Spatial Perturb-seq), cells carrying the same guide are
-spatially clustered beyond a stratified permutation null (15 and 137 times the expected
-same-guide adjacency in the two MERFISH screens, 7.7 times in Spatial Perturb-seq and about 1.5
-times in the pixel- and spot-based Perturb-DBiT and Perturb-map), and in the MERFISH screens
-unassigned neighbours of perturbed cells carry the perturbed expression signature (median
-correlation 0.7). This makes the common "control
-cells with versus without a perturbed neighbour" design invalid (recipients must carry a
-confirmed non-target guide) and makes global permutation nulls and robust regression standard
-errors anticonservative, because exposed recipients share one clone's niche. Local tile strata
-restore calibration on non-targeting pseudo-targets but leave 0 autonomous and 2 spillover
-calls in Perturb-FISH; regression adjustment with a spatial basis keeps power but
-fails the simulator calibration gate under clonal assignment and is reported as exploratory
-with its non-targeting-estimated false discovery proportion. Perturb-Multi shows no spillover
-beyond the null in any calibrated configuration. At pixel level (Perturb-DBiT) the same
-estimator is not calibrated (about 40% of calls expected false). A power analysis shows that
-calibrated detection of spillover needs roughly ten times more confirmed non-target recipients
-per target than these screens provide. Gene embeddings do not predict held-out effect profiles,
-and nothing transfers across technologies with the available targets.
+The design in common use does not work on the data it is used on. Run on Perturb-FISH itself,
+the published "control cells with versus without a perturbed neighbour" t-test returns 4,243
+autonomous and 6,519 spillover calls at q < 0.1, while its own non-targeting guides are called
+at a slightly higher rate than the real targets (52.4% against 31.2% of tests at q < 0.1): the
+non-targeting-estimated false discovery proportion is 1.0, so the whole signal belongs to the
+neighbourhood and not to the perturbation. Two things break it. Unassigned neighbours of
+perturbed cells carry the perturbed expression signature (median correlation 0.7 in both MERFISH
+screens), so recipients must carry a confirmed non-target guide (ADR-003); and cells carrying the
+same target are spatially clustered, 8.5 times the expected adjacency in Perturb-FISH and 59.8
+times in Perturb-Multi once guide detection is held fixed, with guide detection itself clustered
+by a further 1.8 and 2.3 times. Conditioning on detection matters: in Spatial Perturb-seq the
+apparent 7.7 times clustering is 6.6 times detection clustering and the clonality ratio is 1.1
+(0.98 to 1.3), so that screen shows no same-target clustering at all. Clustering and
+misassignment are also not independent evidence, since on the simulator misassignment with no
+clonality planted manufactures 9.5 times apparent clustering on its own. Clustered exposure makes
+the standard cell-level permutation null anticonservative, and a clone-level randomisation null
+(the clone, not the cell, received the guide) removes about half of the excess at the first ring
+(non-targeting p < 0.05 from 0.134 to 0.096) while keeping 45,000 of 47,500 tests; it is not a
+cure, and only local tile strata reach nominal (0.036), at the price of 4,000 tests. Under any
+calibrated configuration nothing survives: the handful of calls the tile-strata runs produce (0,
+2, 3 and 10 across tile sizes and binnings) include a non-targeting pseudo-target and not one is
+reproduced in a second configuration. Perturb-Multi shows no spillover beyond the null in any
+calibrated configuration, and at pixel level (Perturb-DBiT) the estimator is not calibrated at
+all (about 40% of calls expected false). A power analysis explains why: calibrated detection of
+even large spillover needs roughly ten times more confirmed non-target recipients per target
+than these screens provide, and the median Perturb-FISH target has 2, 6 and 27 of them in the
+first three rings. Gene embeddings do not predict held-out effect profiles, and nothing transfers
+across technologies with the available targets.
 
 ## Question
 

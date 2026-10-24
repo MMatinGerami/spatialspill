@@ -1,0 +1,22 @@
+# E1 with the clone-level randomisation null (spatialspill.clones) instead of tile strata.
+# Strata stay global (sample x cell type), so every test the pre-registered global run identified
+# is kept; only the null changes. clone_radius_um comes from scripts/calibrate_clone_radius.py
+# (smallest radius whose conditional clustering ratio is not above 1: 25 um on Perturb-FISH).
+# Compare with 5d30bb4682 (same strata, cell-level null, NTC p<0.05 of 0.083) and 8c106a7091
+# (tile strata, calibrated but only 4,000 of 47,500 tests identified).
+seed: 0
+estimator: E1
+perm_null: clone   # "null" alone is YAML for None, so the key is perm_null
+clone_radius_um: 25.0
+datasets: [perturb_fish]
+graph:
+  kind: delaunay
+  max_edge_um: 50.0
+  radius_um: 30.0
+distance_bins_um: [0, 15, 30, 60]
+strata: [sample, cell_type]
+control_policy: ntc
+clean_controls: true
+min_cells: 5
+n_perm: 200
+fdr: 0.1

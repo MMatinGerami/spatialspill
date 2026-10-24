@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-10-19
+Last updated: 2026-10-24
 
 ## Achieved
 
@@ -48,9 +48,43 @@ Last updated: 2026-10-19
 - Clean-clone test passed (tests, smoke, mypy). Manuscript extended (ablation, power,
   sibling sections) and recompiles with no undefined references.
 
-## Closed (2026-10-19)
+## Third pass (2026-10-24): referee objections answered
 
-The project is finished. Nothing is running, and no further analysis is planned (ADR-004).
+A strict review of the finished work (CRITIQUE.md, "Strict external review, 2026-10-24") found
+one reporting error that changes a headline finding, one claim with no real-data test, and one
+set of reported calls that does not survive its own tuning parameters. All three were fixed; a
+fourth objection produced a new estimator option. Details and run hashes in the NOTEBOOK entry
+of that date.
+
+- Corrected: the clustering ratios were computed against a null that randomises guide detection
+  together with guide identity. Holding detection fixed: Perturb-FISH 15.3 to 8.5, Perturb-Multi
+  137.4 to 59.8, Spatial Perturb-seq 7.7 to 1.1 (interval 0.98 to 1.3). The claim that same-guide
+  cells cluster in every in vivo screen is withdrawn for Spatial Perturb-seq.
+- New: the published design run on Perturb-FISH itself (results/d684642668): 4,243 autonomous and
+  6,519 spillover calls at q < 0.1 with a non-targeting-estimated false discovery proportion of
+  1.0, and non-targeting pseudo-targets called more often than real targets. The central claim no
+  longer rests on the simulator.
+- New: the calls that survived tile strata are not reproducible (results/summary/call_stability.*):
+  0, 2, 3 and 10 unique calls across tile sizes and binnings, no call reproduced in two
+  configurations, one call a non-targeting pseudo-target. They are withdrawn as findings.
+- New estimator option: a clone-level randomisation null (src/spatialspill/clones.py, E1 with
+  `perm_null: clone`), with the linkage radius chosen from the data. It halves the first-ring
+  non-targeting false-positive excess on Perturb-FISH (0.134 to 0.096) while keeping 45,000 of
+  47,500 tests, improves interval coverage on the simulator under clonal assignment, and is still
+  not calibrated. Counting donor clones rather than recipient cells shows that recipients in
+  Perturb-FISH mostly do not share a clone's niche, so the mechanism stated in the second pass
+  was only part of the story.
+- Checked and dismissed: the simulator's clonal gate is about six times harsher than
+  Perturb-FISH, not easier. A side finding: misassignment with no clonality planted manufactures
+  9.5 times apparent clustering, so the observed clustering cannot be attributed to clonal growth
+  on the evidence here.
+- Tooling: `scripts/check_citations.py` now verifies that a DOI is the work it is cited as, not
+  only that it resolves. It caught a wrong DOI in this pass's own first draft.
+
+## Closed (2026-10-19, reopened and closed again 2026-10-24)
+
+The project is finished. Nothing is running, and no further analysis is planned beyond the
+third pass recorded above (ADR-004).
 
 - Exploratory Perturb-DBiT E2 finished (results/8d9f6e37b2): not calibrated (NTC q < 0.10
   fraction 0.092, NTC-estimated FDP about 0.4), as expected for pixel units; in the write-up

@@ -45,6 +45,8 @@ def real_data_rows() -> pd.DataFrame:
                     "spatial_basis": cfg.get("spatial_basis", 0),
                     "strata": "+".join(cfg.get("strata", [])),
                     "tile_um": cfg.get("tile_um", 0) or 0,
+                    "perm_null": cfg.get("perm_null", "cell"),
+                    "clone_radius_um": cfg.get("clone_radius_um", 0) or 0,
                     "control_policy": cfg.get("control_policy", "ntc"),
                     "clean_controls": cfg.get("clean_controls", True),
                     "n_perm": cfg.get("n_perm"),

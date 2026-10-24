@@ -771,3 +771,90 @@ decision to close the project.
   so no DOI is claimed anywhere.
 - The list of sections added on 2026-10-09 was trimmed to match the current manuscript, which
   carries only code and data availability and competing interests (8a5452c).
+
+## 2026-10-24 Third pass: a referee's objections, and what they changed
+
+Not pre-registered. This pass answers the review recorded in CRITIQUE.md ("Strict external
+review, 2026-10-24") and adds code, runs and corrections. No earlier run was re-executed and no
+earlier estimate changed; what changed is which statistic is reported as the clustering measure,
+and three new analyses.
+
+### New code
+
+- `src/spatialspill/clones.py`: clone identification (single-linkage components of same-label
+  cells within a stratum), the clone-level randomisation null, the conditional clustering ratio
+  and the data-driven choice of the linkage radius. E1 takes `perm_null="clone"` and
+  `clone_radius_um`; at radius 0 it reduces to the existing cell-level permutation. Tests in
+  `tests/test_clones.py` include the property that matters: on a clumped toy example the
+  cell-level null under-predicts same-label adjacency by more than 2 times while the clone null
+  reproduces it exactly.
+- `scripts/clustering_decomposition.py`, `scripts/calibrate_clone_radius.py`,
+  `scripts/call_stability.py`, `scripts/recipient_units.py`, `scripts/simulator_realism.py`.
+- The simulator now records `obs["true_clone"]`, the planted clone of every assigned cell, so a
+  planted clone structure can be compared with the recovered one.
+- `scripts/check_citations.py` now checks that a DOI is the work it is cited as, not only that it
+  resolves. It immediately caught a wrong DOI in the first draft of docs/estimands.md
+  (10.1002/jae.2746 resolves, but to a stochastic frontier paper, not to MacKinnon and Webb
+  2020, which is 10.1016/j.jeconom.2020.04.024). Shortened reference titles are handled by also
+  matching the leading clause.
+
+### Corrected: the clustering ratio (O1)
+
+The audit null permutes target labels over all cells, which randomises guide detection together
+with guide identity. Holding detection fixed (results/clustering_decomposition/):
+Perturb-FISH 15.3 to 8.5 (6.2 to 14.4), Perturb-Multi 137.4 to 59.8 (54.6 to 66.3), Spatial
+Perturb-seq 7.7 to 1.1 (0.98 to 1.3), Perturb-map 1.57 to 1.57, Perturb-DBiT 1.46 to 1.32.
+Detection clustering factors 1.8, 2.3, 6.6, 1.0, 1.1. The "every in vivo screen" claim is
+withdrawn for Spatial Perturb-seq.
+
+### New run: the published design on real data (O2)
+
+results/d684642668 (configs/e0_published_perturb_fish.yaml): E0 neighbour t-test, recipients are
+cells with no targeting guide call, no strata, no null, no covariates. 38,500 tests, 4,243
+autonomous and 6,519 spillover calls at q < 0.1, non-targeting pseudo-targets at p < 0.05 in
+54.7% of tests and q < 0.1 in 52.4%, non-targeting-estimated FDP 1.0 for both kinds, real
+targets called at 31.2% (below the non-targeting rate).
+
+### New analysis: the surviving calls are not reproducible (O3)
+
+results/summary/call_stability.{csv,md,json} and call_followup.csv over runs 8c106a7091,
+a16b3fdbc3, 055d929ee0 and af478b8e52: 32 call rows, 0 reproduced in two or more runs, every
+pairwise overlap 0; of the 96 (call, other run) pairs, 76 have no comparable interval, 12 were
+not identified and 8 were identified and not called. One of the calls in af478b8e52 is a
+non-targeting pseudo-target.
+
+### New run: the clone-level null on real data (O4)
+
+Radius calibration (results/clone_radius/perturb_fish.{csv,json}): the cell-level null
+under-predicts same-label adjacency by 3.21 times (2.93 to 3.58); at 15 um 1.60, at 25 um 0.92,
+and the rule (smallest radius whose observed count is not above the clone null) selects 25 um,
+giving 8,255 clones from 9,374 labelled cells, 1.14 cells per clone.
+
+results/67bceb13b6 (configs/e1_perturb_fish_clone.yaml), against 5d30bb4682 (same strata,
+cell-level null) and 8c106a7091 (tile strata): non-targeting p < 0.05 overall 0.067 against
+0.083 and 0.036; first ring 0.096 against 0.134 and not identified; spillover
+non-targeting-estimated FDP 0.57 against 0.71 and 0; tests identified 45,000 against 47,500 and
+4,000. The clone null removes about half of the first-ring excess while keeping 95% of the tests
+and is still not calibrated.
+
+Simulator (results/9f59fe0bff, configs/benchmark_clone.yaml, 3 reps, 40,000 cells): under clonal
+assignment the clone null improves outer-ring interval coverage from 0.908 to 0.922 and lowers
+the planted-null false-positive rate from 0.035 to 0.015; in the everything scenario 0.925 to
+0.936 and 0.018 to 0.009. Tile strata (E1_tile) identified no test at all at this size, so they
+produced no scored row. Spillover power is 0 for both nulls, as in the power analysis.
+
+Units rather than cells (results/recipient_units/perturb_fish.json, radius 25 um): median
+recipients 2, 6 and 27 in rings 0, 1 and 2 from 2, 5.5 and 18.5 distinct donor clones; recipient
+cells per donor clone 1.0, 1.2 and 1.4; per recipient clone 1.0, 1.0 and 1.1. Recipients are
+therefore not mostly clone-mates and mostly do not share one donor clone's niche, so the
+mechanism stated in the second pass is only part of the story and the sentence is replaced.
+
+### Tested and dismissed, with a finding attached (O5)
+
+results/simulator_realism/: the planted clonal scenario shows 19.4 times clustering (17.3 to
+22.3) on the statistic that gives 3.2 on Perturb-FISH, so the gate is about six times harsher
+than the screen. Separately, the misassignment scenario with no clonality planted shows 9.5
+times clustering (7.7 to 11.6): mislabelled neighbours carry their donor's label, so
+misassignment manufactures apparent clonality. The observed clustering and the misassignment
+signature in the real screens are not independent evidence, and the clustering cannot be
+attributed to clonal growth on the evidence here.

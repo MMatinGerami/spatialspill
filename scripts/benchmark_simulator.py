@@ -106,6 +106,15 @@ def main() -> int:
                         groups=gcfg,
                         strata_keys=("sample", "cell_type", "tile"),
                     )
+                elif est_name == "E1_clone":
+                    est = E1Stratified(
+                        n_perm=int(cfg.n_perm),
+                        seed=sc.seed,
+                        min_cells=int(cfg.min_cells),
+                        groups=gcfg,
+                        null="clone",
+                        clone_radius_um=float(cfg.get("clone_radius_um", 40.0)),
+                    )
                 elif est_name == "E1_sample_strata":
                     est = E1Stratified(
                         n_perm=int(cfg.n_perm),

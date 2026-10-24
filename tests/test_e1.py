@@ -84,3 +84,14 @@ def test_exposure_recompute_roundtrip(toy):
     exp.recompute(rng.permutation(lab))
     exp.recompute(lab)
     assert np.array_equal(before, exp.total_count_matrix().toarray())
+
+
+def test_clone_null_rejects_zero_radius():
+    import pytest
+
+    from spatialspill.estimators import E1Stratified
+
+    with pytest.raises(ValueError):
+        E1Stratified(null="clone", clone_radius_um=0.0)
+    with pytest.raises(ValueError):
+        E1Stratified(null="nonsense")

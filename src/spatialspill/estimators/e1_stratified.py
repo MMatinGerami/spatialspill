@@ -14,6 +14,12 @@ tests needs; its calibration is checked on NTC pseudo-targets (NOTEBOOK amendmen
 A test is identified only if at least ``min_valid_perm`` permutations produced a valid
 statistic (default max(20, n_perm / 2)). Confidence intervals use the analytic SE rescaled by
 the null sd of t by default (``ci="perm"``); ``ci="analytic"`` uses the analytic SE alone.
+
+``null="clone"`` replaces the cell-level permutation with the clone-level one of
+:mod:`spatialspill.clones`: whole clones (single-linkage components of same-label cells at
+``clone_radius_um``) are relabelled, so every null draw has an exposure field as clumped as the
+observed one. Under clonal assignment the cell-level null is anticonservative and this one is
+not; it keeps every cell, unlike tile strata. At ``clone_radius_um -> 0`` the two coincide.
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ import scipy.sparse as sp
 from anndata import AnnData
 from scipy import stats
 
+from spatialspill.clones import UNASSIGNED, clone_components, permute_clone_labels
 from spatialspill.estimators.base import EstimateTable, Estimator
 from spatialspill.estimators.groups import GroupConfig, group_masks
 from spatialspill.exposure import Exposure
@@ -118,7 +125,17 @@ class E1Stratified(Estimator):
         pvalue: str = "z",
         ci: str = "perm",
         min_valid_perm: int | None = None,
+        null: str = "cell",
+        clone_radius_um: float = 0.0,
+        clone_size_match: bool = True,
     ) -> None:
+        if null not in ("cell", "clone"):
+            raise ValueError("null must be 'cell' or 'clone'")
+        if null == "clone" and clone_radius_um <= 0:
+            raise ValueError("null='clone' needs clone_radius_um > 0")
+        self.null = null
+        self.clone_radius_um = clone_radius_um
+        self.clone_size_match = clone_size_match
         self.min_valid_perm = min_valid_perm if min_valid_perm is not None else max(20, n_perm // 2)
         if ci not in ("perm", "analytic"):
             raise ValueError("ci must be 'perm' or 'analytic'")
@@ -183,8 +200,25 @@ class E1Stratified(Estimator):
         rng = np.random.default_rng(self.seed)
         labels0 = exposure.labels.copy()
         is_ntc_lab = np.array([t.startswith("NTC:") for t in labels0])
+        if self.null == "clone":
+            comps = clone_components(
+                np.asarray(adata.obsm["spatial"], dtype=float),
+                labels0,
+                strata,
+                self.clone_radius_um,
+            )
+            n_clones = len(np.unique(comps[comps != UNASSIGNED]))
+        else:
+            comps = None
+            n_clones = int((labels0 != "none").sum())
         for _ in range(self.n_perm):
-            perm = permute_within_strata(labels0, strata, rng)
+            perm = (
+                permute_within_strata(labels0, strata, rng)
+                if comps is None
+                else permute_clone_labels(
+                    labels0, strata, comps, rng, size_match=self.clone_size_match
+                )
+            )
             # is_ntc / is_perturbed travel with the label
             p_ntc = np.array([t.startswith("NTC:") for t in perm])
             p_pert = np.array([exposure.is_perturbed_label.get(t, False) for t in perm])
@@ -238,6 +272,8 @@ class E1Stratified(Estimator):
                         rows.append(
                             {
                                 "estimator": self.name,
+                                "null_kind": self.null,
+                                "n_units": n_clones,
                                 "target": target,
                                 "kind": "autonomous" if kind == "autonomous" else "spillover",
                                 "ring": -1 if kind == "autonomous" else int(kind[4:]),

@@ -1,0 +1,13 @@
+scenario,estimator,kind,ring,null_fpr_q,null_cov95,ntc_cov95,ntc_fpr_p05,power_q,auroc,fdp_q,n_tests
+everything,E1,spillover,2.0,0.018,0.925,0.908,0.092,0.0,0.528,1.0,380.0
+everything,E1_clone,spillover,2.0,0.009,0.936,,,0.0,0.506,1.0,240.0
+no_effect,E1,autonomous,-1.0,0.002,0.951,0.942,0.063,,,1.0,1500.0
+no_effect,E1,spillover,2.0,0.005,0.945,,,,,1.0,900.0
+no_effect,E1_clone,autonomous,-1.0,0.002,0.947,0.939,0.057,,,1.0,1500.0
+no_effect,E1_clone,spillover,2.0,0.007,0.946,0.95,0.05,,,1.0,920.0
+spill,E1,autonomous,-1.0,0.009,0.94,0.937,0.062,0.716,0.924,0.122,1500.0
+spill,E1,spillover,2.0,0.019,0.938,,,0.0,0.519,1.0,900.0
+spill,E1_clone,autonomous,-1.0,0.008,0.938,0.942,0.061,0.724,0.924,0.116,1500.0
+spill,E1_clone,spillover,2.0,0.018,0.934,0.917,0.083,0.0,0.507,1.0,920.0
+spill_clonal,E1,spillover,2.0,0.035,0.908,0.95,0.05,0.111,0.422,0.958,300.0
+spill_clonal,E1_clone,spillover,2.0,0.015,0.922,,,0.0,0.496,1.0,200.0

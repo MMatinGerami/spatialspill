@@ -20,7 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from spatialspill.config import load_config, results_dir
-from spatialspill.estimators import E2GLM, E1Stratified
+from spatialspill.estimators import E2GLM, E1Stratified, NeighbourTTest
 from spatialspill.estimators.groups import GroupConfig
 from spatialspill.exposure import compute_exposure
 from spatialspill.loaders.registry import load_dataset
@@ -109,14 +109,19 @@ def main() -> int:
             clean_controls=bool(cfg.get("clean_controls", True)),
         )
         est_name = str(cfg.get("estimator", "E1"))
-        est: E1Stratified | E2GLM
-        if est_name == "E1":
+        est: E1Stratified | E2GLM | NeighbourTTest
+        if est_name == "E0":
+            # the published design: Welch t-test, no strata, no permutation null, no covariates
+            est = NeighbourTTest(min_cells=int(cfg.get("min_cells", 5)), groups=gcfg)
+        elif est_name == "E1":
             est = E1Stratified(
                 n_perm=int(cfg.n_perm),
                 seed=rng_seed,
                 strata_keys=tuple(cfg.strata),
                 min_cells=int(cfg.get("min_cells", 5)),
                 groups=gcfg,
+                null=str(cfg.get("perm_null", "cell")),
+                clone_radius_um=float(cfg.get("clone_radius_um", 0.0)),
             )
         elif est_name == "E2":
             est = E2GLM(

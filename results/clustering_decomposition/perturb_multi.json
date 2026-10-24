@@ -1,0 +1,36 @@
+{
+  "dataset": "perturb_multi",
+  "n_cells": 750000,
+  "n_assigned": 67710,
+  "guide_call_rate": 0.09028,
+  "n_edges": 2126360,
+  "delaunay_max_edge": 50.0,
+  "n_perm": 100,
+  "same_target_vs_null_all": {
+    "observed": 24856.0,
+    "null_mean": 180.96,
+    "null_sd": 14.746285270973477,
+    "ratio": 137.35632183908046,
+    "ratio_lo": 118.2211652794293,
+    "ratio_hi": 160.4130364633753,
+    "z": 1673.3054831490506
+  },
+  "same_target_vs_null_assigned": {
+    "observed": 24856.0,
+    "null_mean": 415.48,
+    "null_sd": 19.645587059415938,
+    "ratio": 59.824780976220275,
+    "ratio_lo": 54.622568948467205,
+    "ratio_hi": 66.2915055340712,
+    "z": 1244.0717564755032
+  },
+  "assigned_pairs_vs_null_all": {
+    "observed": 41581.0,
+    "null_mean": 17884.34,
+    "null_sd": 123.49131732452065,
+    "ratio": 2.3249949397070284,
+    "ratio_lo": 2.291459723383707,
+    "ratio_hi": 2.3556204528426945,
+    "z": 191.88928026193102
+  }
+}
