@@ -21,14 +21,21 @@ Last updated: 2026-10-24
 
 ## Main findings so far
 
-- Same-guide cells are spatially clustered in every in vivo screen (clonal growth or local
-  delivery); unassigned neighbours of perturbed cells carry the perturbed signature.
-  Recipients must carry a confirmed non-target guide (ADR-003).
+- Same-target cells are spatially clustered in four of the five screens (8.5 times in
+  Perturb-FISH, 59.8 times in Perturb-Multi once guide detection is held fixed; not in Spatial
+  Perturb-seq, where the apparent clustering is detection clustering). Whether the cause is
+  clonal growth or guide miscalling cannot be settled on this evidence. Unassigned neighbours of
+  perturbed cells carry the perturbed signature and guide detection is itself clustered, so
+  recipients must carry a confirmed non-target guide (ADR-003). Revised in the third pass below;
+  earlier versions of this file said "in every in vivo screen" and quoted 15 and 137 times.
 - Globally stratified permutation nulls and HC1 regression SEs are anticonservative because
-  exposed recipients share a clone's niche. Local tile strata restore E1's calibration but
-  remove nearly all power; in Perturb-FISH 0 autonomous and 2 spillover calls survive a local
-  null (pre-registered H2 and H3 not supported), and in Perturb-Multi no spillover exceeds the
-  non-targeting expectation in any calibrated configuration.
+  exposure is clumped while the null scatters it, about half clustered exposure and the rest
+  regional (third pass below; the second pass attributed all of it to recipients sharing a
+  clone's niche). Local tile strata restore E1's calibration but remove nearly all power; in
+  Perturb-FISH 0 autonomous and 2 spillover calls survive a local null (pre-registered H2 and H3
+  not supported) and none of the calls is reproducible across tile size or binning, and in
+  Perturb-Multi no spillover exceeds the non-targeting expectation in any calibrated
+  configuration.
 - On the simulator, the published neighbour-t-test design has false discovery proportions of
   0.3 to 0.6; E4 ranks planted spillover best (AUROC about 0.9) but its intervals are unusable.
 - Gene embeddings do not predict held-out profiles beyond a permuted null; nothing transfers
