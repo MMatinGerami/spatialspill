@@ -927,3 +927,26 @@ data table with DOIs, reproduce, layout, cite). docs/ROADMAP.md written: venue f
 referee will ask for, compute (no GPU needed), disclosure, order of work. Repository
 housekeeping left for the packaging pass: `sys.path` edits in scripts, committed audit logs,
 `dist/`.
+
+## 2026-10-25 All eleven Perturb-Multi sections
+
+Requested after the fourth pass. Two runs, both on mains power, 1 h 22 min in total.
+
+- Guide-call rates by section (`singlet_gene` non-empty over cells): sections 4, 5, 8, 9 and 10
+  carry 4.8 to 8.4% assigned cells (10,641 to 18,580); sections 0, 1, 2, 3, 6 and 7 carry 0.1 to
+  1.1% (174 to 2,182). The five sections used in the pre-registered run are the five with usable
+  assignment, which the notebook had not stated; section 1 (174 assigned cells) identifies no
+  test at all on its own.
+- Cross-section replication (`scripts/section_replication.py --sections 0 ... 10 --n-perm 100`,
+  results/section_replication/, the five earlier tables reused): 109 targets, 1,383 matched
+  target pairs, median Spearman 0.016; 151,456 mismatched target pairs, median 0.012, 95th
+  percentile 0.157; 1 target above; 248 of 8,078 single-section calls at q < 0.1 called in
+  another section. The mismatched-target null is now computed by the script
+  (`mismatched_null.json`).
+- Pooled primary run on all eleven (results/4c3be38d71, configs/e1_perturb_multi_all.yaml;
+  five-section run 53c85fb53d for comparison): 34,903 tests (33,022), non-targeting p < 0.05
+  0.104 (0.111), 584 autonomous calls with non-targeting FDP 1.0 (789, 0.95), 36 outer-ring
+  spillover calls (47) from six targets with 5 to 18 recipients each; no non-targeting
+  pseudo-target reaches positivity in any ring, so the spillover calls have no calibration
+  reference and are not findings. Doubling the sections adds almost no identified tests because
+  the added sections carry almost no guides.

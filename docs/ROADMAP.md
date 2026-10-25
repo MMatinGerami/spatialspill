@@ -24,7 +24,7 @@ follows is what each will ask.
 
 | Requirement | Status | What is needed |
 |---|---|---|
-| Replication across biological units | Perturb-FISH is one section. Perturb-Multi: 5 of 11 sections analysed; autonomous effects do not replicate between sections (2 of 102 targets above the mismatched-target null) | Analyse all 11 Perturb-Multi sections; find a second in vivo screen with several sections and many non-targeting guides |
+| Replication across biological units | Perturb-FISH is one section. Perturb-Multi: all 11 sections analysed; autonomous effects do not replicate between sections (1 of 109 targets above the mismatched-target null), and six sections carry too few guides to identify anything | Find a second in vivo screen with several sections and many non-targeting guides |
 | A positive control | None: no dataset here has a known true intercellular effect | A co-culture or in vitro screen with a designed ligand or receptor knockout, or a synthetic spike-in of a known signal into real geometry; the Perturb-FISH astrocyte screen (on disk, not loaded) is in vitro and may serve as a contrast |
 | Agreement with published autonomous effects | Checked on Perturb-FISH: only 3 of 32 targets correlate with the authors' FR-Perturb profile above the mismatched-target null | Report as is; it is a finding about shared non-specific structure |
 | The published intercellular contrast, retested | Done: tumour to T cell in Perturb-FISH, reproduced (Spearman 0.54) and found uncalibrated (non-targeting FDP 1.0) | Report as the central real-data result |
@@ -44,11 +44,10 @@ the least informative estimator.
 
 ## 4. Order of work
 
-1. All 11 Perturb-Multi sections through `make real` and `scripts/section_replication.py`.
-2. NCEM and squidpy baselines inside the calibration harness.
-3. The astrocyte Perturb-FISH loader, then the same analyses.
-4. E4 uncertainty (ensembles) on Kaggle.
-5. A second in vivo dataset; if none exists with enough non-targeting guides, say so in the
+1. NCEM and squidpy baselines inside the calibration harness.
+2. The astrocyte Perturb-FISH loader, then the same analyses.
+3. E4 uncertainty (ensembles) on Kaggle.
+4. A second in vivo dataset; if none exists with enough non-targeting guides, say so in the
    paper: that absence is itself a design recommendation.
-6. Supervisor and statistician review; co-authors.
-7. Manuscript to journal format: 150-word abstract, 3,000-word main text, Methods, Extended Data.
+5. Supervisor and statistician review; co-authors.
+6. Manuscript to journal format: 150-word abstract, 3,000-word main text, Methods, Extended Data.

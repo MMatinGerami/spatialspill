@@ -67,7 +67,8 @@ review: ## third-pass analyses answering the 2026-10-24 review
 	  $(PY) scripts/run_pipeline.py --config configs/$$c.yaml || exit 1; done
 	$(PY) scripts/compare_published_tcell.py --results $$(grep -l recipient_type results/*/config.yaml | xargs -n1 dirname)
 	$(PY) scripts/validate_published_autonomous.py --results results/5d30bb4682
-	$(PY) scripts/section_replication.py --n-perm 100
+	$(PY) scripts/section_replication.py --sections 0 1 2 3 4 5 6 7 8 9 10 --n-perm 100
+	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_multi_all.yaml
 	$(PY) scripts/annotate_cell_types.py --dataset perturb_fish
 	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_fish_annot.yaml
 	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_fish_leiden.yaml

@@ -655,6 +655,24 @@ def fourth_pass_macros(add, macros: dict[str, object]) -> None:
         add("RepNullRho", j["mismatched_median"], "{:.2f}")
         add("RepNullQ", j["mismatched_q95"], "{:.2f}")
         add("RepAbove", int(j["targets_above_mismatched_q95"]))
+    # the pooled primary run on all 11 Perturb-Multi sections against the five-section run
+    for q in RES.glob("*/perturb_multi_calibration.json"):
+        d = q.parent
+        kw = _cfg_get(d, "dataset_kwargs") or {}
+        batches = list((kw.get("perturb_multi") or {}).get("batches") or [])
+        if _cfg_get(d, "estimator", "E1") != "E1" or _cfg_get(d, "tile_um", 0):
+            continue
+        tag = "MultiAll" if len(batches) == 11 else ("MultiFive" if len(batches) == 5 else None)
+        if tag is None:
+            continue
+        r = json.loads(q.read_text())
+        add(f"{tag}Sections", len(batches))
+        add(f"{tag}Tests", int(r["n_tests"]))
+        add(f"{tag}NtcTests", int(r["n_ntc_tests"]))
+        add(f"{tag}NtcP", r["ntc_fraction_p_below_0.05"], "{:.3f}")
+        add(f"{tag}AutoHits", int(r["n_autonomous_hits"]))
+        add(f"{tag}AutoFdp", r.get("ntc_fdp_autonomous"), "{:.2f}")
+        add(f"{tag}SpillHits", int(r["n_spillover_hits"]))
     # annotated-strata runs on Perturb-FISH
     for q in RES.glob("*/perturb_fish_calibration.json"):
         d = q.parent

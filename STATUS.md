@@ -104,10 +104,14 @@ of that date.
 - Journal-style figures (`src/spatialspill/plotting.py`), rewritten README, cleaned manuscript
   prose, docs/ROADMAP.md on what publication at a strong venue would need.
 
+- All eleven Perturb-Multi sections (2026-10-25, later the same day): replication over 11
+  sections, 1 of 109 targets above the mismatched-target null, 248 of 8,078 calls replicate;
+  the pooled primary run adds almost no tests because six sections carry 0.1 to 1.1% guide
+  calls against 5 to 8% in the five already used.
+
 ## Open
 
-Not finished, and listed with what each needs in docs/ROADMAP.md: all 11 Perturb-Multi
-sections; external baselines (NCEM, squidpy) through the same calibration; the Perturb-FISH
+Not finished, and listed with what each needs in docs/ROADMAP.md: external baselines (NCEM, squidpy) through the same calibration; the Perturb-FISH
 astrocyte screen; E4 uncertainty; a positive control; statistician and supervisor review;
 manuscript to journal format.
 

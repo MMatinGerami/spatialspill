@@ -93,6 +93,45 @@ def pair_stats(a: pd.DataFrame, b: pd.DataFrame, fdr: float) -> list[dict]:
     return rows
 
 
+def mismatched_null(tables: dict[str, pd.DataFrame], sections: list[str]) -> dict:
+    """Correlation of target A in one section with target B in another: the chance level.
+
+    NTC pseudo-targets give few pairs (few cells per guide per section), so this is the null
+    the matched-target correlations are judged against.
+    """
+    rows = []
+    for s1, s2 in combinations(sections, 2):
+        a, b = tables[s1], tables[s2]
+        a = a[a["identified"] & (a["kind"] == "autonomous")]
+        b = b[b["identified"] & (b["kind"] == "autonomous")]
+        pa = {t: g.set_index("outcome")["estimate"] for t, g in a.groupby("target")}
+        pb = {t: g.set_index("outcome")["estimate"] for t, g in b.groupby("target")}
+        for ta in pa:
+            if str(ta).startswith("NTC:"):
+                continue
+            for tb in pb:
+                if str(tb).startswith("NTC:"):
+                    continue
+                common = pa[ta].index.intersection(pb[tb].index)
+                if len(common) < 10:
+                    continue
+                rho = stats.spearmanr(pa[ta][common], pb[tb][common]).statistic
+                rows.append((ta, ta == tb, float(rho)))
+    df = pd.DataFrame(rows, columns=["target", "matched", "rho"])
+    m, mm = df[df["matched"]], df[~df["matched"]]
+    per_target = m.groupby("target")["rho"].median()
+    q95 = float(mm["rho"].quantile(0.95)) if len(mm) else float("nan")
+    return {
+        "matched_pairs": len(m),
+        "matched_median": float(m["rho"].median()) if len(m) else None,
+        "mismatched_pairs": len(mm),
+        "mismatched_median": float(mm["rho"].median()) if len(mm) else None,
+        "mismatched_q95": q95,
+        "targets_above_mismatched_q95": int((per_target > q95).sum()),
+        "n_targets": len(per_target),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sections", nargs="+", default=["4", "5", "8", "9", "10"])
@@ -111,6 +150,8 @@ def main() -> None:
             rows.append({"section_a": s1, "section_b": s2, **r})
     pairs = pd.DataFrame(rows)
     pairs.to_csv(out / "pairs.csv", index=False)
+    mismatched = mismatched_null(tables, a.sections)
+    (out / "mismatched_null.json").write_text(json.dumps(mismatched, indent=2) + "\n")
 
     summary: dict[str, object] = {"sections": a.sections, "n_perm": a.n_perm, "fdr": a.fdr}
     for (kind, ring), g in pairs.groupby(["kind", "ring"]):

@@ -235,7 +235,13 @@ is \RepRho{} over \RepTargets{} targets, against \RepNullRho{} (95th percentile 
 mismatched target pairs; \RepAbove{} targets exceed that threshold, and \RepCallsReplicated{} of
 \RepCallsMade{} single-section calls at $q<0.1$ are called in another section. No spillover test
 reaches positivity within a single section. A hit list from one section of this screen does not
-predict the next.
+predict the next. Pooling all \MultiAllSections{} sections in the primary configuration
+(\MultiAllTests{} tests against \MultiFiveTests{} with five) changes nothing: the non-targeting
+rate at $p<0.05$ is \MultiAllNtcP{} (\MultiFiveNtcP{} with five), \MultiAllAutoHits{} autonomous
+calls carry a non-targeting-estimated false discovery proportion of \MultiAllAutoFdp, and the
+\MultiAllSpillHits{} outer-ring spillover calls come from six targets with 5 to 18 recipients each
+while no non-targeting pseudo-target reaches positivity in any ring, so they have no calibration
+reference and are not reported as findings.
 
 \subsection{Global permutation nulls are anticonservative; a spatial basis restores calibration}
 Figure~\ref{fig:calib} shows the non-targeting calibration of each estimator configuration on

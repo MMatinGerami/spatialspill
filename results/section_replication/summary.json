@@ -1,7 +1,13 @@
 {
   "sections": [
+    "0",
+    "1",
+    "2",
+    "3",
     "4",
     "5",
+    "6",
+    "7",
     "8",
     "9",
     "10"
@@ -9,14 +15,14 @@
   "n_perm": 100,
   "fdr": 0.1,
   "autonomous_ring-1": {
-    "n_target_pairs": 698,
+    "n_target_pairs": 1383,
     "n_ntc_pairs": 4,
-    "median_spearman_targets": 0.02334216460250856,
+    "median_spearman_targets": 0.016026196360930244,
     "median_spearman_ntc": 0.07601488489229803,
     "ntc_spearman_q95": 0.14412461361658593,
-    "targets_above_ntc_q95": 2,
-    "n_targets": 102,
-    "calls_replicated": 205,
-    "calls_made": 6196
+    "targets_above_ntc_q95": 1,
+    "n_targets": 109,
+    "calls_replicated": 248,
+    "calls_made": 8078
   }
 }
