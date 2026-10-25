@@ -149,9 +149,10 @@ class E1Stratified(Estimator):
         self.min_cells = min_cells
         self.groups = groups or GroupConfig()
         self.report_by_cell_type = report_by_cell_type
+        self._cell_type: np.ndarray | None = None
 
     def _masks(self, exp: Exposure, is_ntc: np.ndarray, is_pert: np.ndarray) -> list[sp.csr_matrix]:
-        T_auto, rings, C = group_masks(exp, is_ntc, is_pert, self.groups)
+        T_auto, rings, C = group_masks(exp, is_ntc, is_pert, self.groups, self._cell_type)
         return [T_auto, *rings, C]
 
     def fit(
@@ -162,6 +163,7 @@ class E1Stratified(Estimator):
         Y = np.asarray(outcomes, dtype=np.float64)
         is_ntc = obs["is_ntc"].to_numpy()
         is_pert = obs["is_perturbed"].to_numpy()
+        self._cell_type = obs["cell_type"].astype(str).to_numpy() if "cell_type" in obs else None
         # reporting groups: recipient cell type (+ "all")
         if self.report_by_cell_type and "cell_type" in self.strata_keys:
             ct_codes, ct_names = pd.factorize(obs["cell_type"].astype(str))

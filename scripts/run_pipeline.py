@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -80,6 +81,18 @@ def main() -> int:
             for k, v in kw.items()
         }
         adata = load_dataset(name, **kw)
+        if cfg.get("cell_type_annotation"):
+            # replace the loader's cell types with an annotation table (scripts/annotate_cell_types.py)
+            ann = pd.read_csv(str(cfg.cell_type_annotation), index_col=0)
+            col = str(cfg.get("cell_type_annotation_column", "cell_type_annot"))
+            ct = ann[col].reindex(adata.obs_names)
+            adata.obs["cell_type_loader"] = adata.obs["cell_type"].astype(str)
+            adata.obs["cell_type"] = ct.fillna("unannotated").astype(str).to_numpy()
+            print(
+                f"[{name}] cell types from {cfg.cell_type_annotation}: "
+                f"{adata.obs['cell_type'].value_counts().to_dict()}",
+                flush=True,
+            )
         print(f"[{name}] {adata.n_obs} units x {adata.n_vars} features", flush=True)
         bins = list(cfg.distance_bins_um)
         tile_um = float(cfg.get("tile_um", 0) or 0)
@@ -107,6 +120,8 @@ def main() -> int:
         gcfg = GroupConfig(
             control_policy=str(cfg.get("control_policy", "ntc")),
             clean_controls=bool(cfg.get("clean_controls", True)),
+            recipient_cell_type=cfg.get("recipient_cell_type"),
+            require_labelled_neighbour=bool(cfg.get("require_labelled_neighbour", False)),
         )
         est_name = str(cfg.get("estimator", "E1"))
         est: E1Stratified | E2GLM | NeighbourTTest

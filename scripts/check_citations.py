@@ -24,6 +24,7 @@ from pathlib import Path
 import requests
 
 DOI_RE = re.compile(r"10\.\d{4,9}/[^\s\"'<>\]\)},;]+")
+SKIP_MARK = "citation-check: skip"
 CONTEXT_LINES = 3
 DEFAULT_PATHS = [
     "docs",
@@ -82,6 +83,8 @@ def collect(paths: list[str]) -> dict[str, list[str]]:
                 continue
             lines = f.read_text(errors="ignore").splitlines()
             for i, line in enumerate(lines):
+                if SKIP_MARK in line:  # a line that quotes a DOI on purpose, e.g. a recorded error
+                    continue
                 for m in DOI_RE.finditer(line):
                     doi = m.group(0).rstrip(".").rstrip(",")
                     lo = max(0, i - CONTEXT_LINES)

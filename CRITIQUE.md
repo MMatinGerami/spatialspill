@@ -429,3 +429,133 @@ decomposed into a clustered-exposure part, which a clone-level randomisation nul
 half of while keeping the data, and a regional part, which only local strata fix and which costs
 92% of the tests. And the clustering that motivated the whole design is partly, perhaps largely,
 a guide-calling artifact rather than clonal growth.
+
+## Fourth pass, 2026-10-25: the work as a senior referee reads it, and what was done
+
+This pass asks a different question from the third: not "are the numbers right" but "would a
+careful reader at a strong department take this seriously, and what would they say". It covers
+the presentation first, because that is what a reader sees first, then the science.
+
+### A. Presentation
+
+**A1. The timeline.** 71 of the 80 commits fall on three days (7 on 2026-10-04, 57 on 2026-10-05,
+7 on 2026-10-09). Nobody reads that as a research project; they read it as a sprint, and they
+will ask what was thought about and what was merely generated. Nothing about this can or should
+be changed after the fact: commit dates are a record, and ADR-001 already says they were not
+altered. The only honest remedy is forward-looking and is in docs/ROADMAP.md: the work that
+remains (all sections of Perturb-Multi, a positive control, external baselines, review by a
+statistician and a supervisor) takes months, and the log will show that it did.
+
+**A2. The prose.** Several habits mark the earlier text as machine-assisted and, worse, as
+written for its author rather than for a reader: sentence chains joined by colons, triads,
+"honest" and "honestly" used as a virtue word (one subsection was titled "Prediction from gene
+embeddings fails honestly"), notebook clock times quoted inside the manuscript ("notebook entries
+of 07:47 to 08:03"), amendment identifiers (A6) and run hashes in running prose, and a title
+that promises "what survives them". Fixed in the manuscript (the subsection is now "Gene
+embeddings do not predict held-out effect profiles"; clock times and amendment identifiers are
+gone from the main text; run hashes stay in the notebook and the supplement). The README is
+rewritten for a reader who has thirty seconds. CRITIQUE.md and NOTEBOOK.md keep their register
+on purpose: they are the record, not the paper.
+
+**A3. The figures.** They were default matplotlib at 13 by 3.8 inches, 150 dpi PNG, DejaVu Sans,
+the Tol palette, no panel letters, axis labels in lower case with underscores. A journal figure
+is 89 or 183 mm wide, 5 to 7 pt Helvetica or Arial, vector, colour-blind safe, with lettered
+panels. `src/spatialspill/plotting.py` now fixes all of that for every figure (Okabe and Ito
+palette, mm sizes, PDF plus PNG, panel letters, TrueType embedding), and the manuscript includes
+the PDFs.
+
+**A4. The README.** A 340-word "findings in one paragraph" is not a README, it is an abstract
+pasted at the top of a code repository. Repositories that accompany papers (the scverse
+projects, the Theis and Regev labs' method repositories) open with one sentence, one figure, an
+install line, a ten-line usage example, where the data come from, how to reproduce, and how to
+cite. Rewritten in that shape.
+
+**A5. The repository.** Scripts reach the package through `sys.path` edits instead of console
+entry points; `reports/audit/*.log` files are committed; `dist/` is in the tree; the manuscript
+has a 480-word abstract where Nature-portfolio journals allow 150 to 200 and no separation of
+main text, Methods and Extended Data. The first three are small and left for the packaging pass
+in the roadmap; the manuscript format is the last step before submission and is listed there.
+
+### B. Science
+
+**R1 (fatal as it stood). The published intercellular claim was never tested.** Binan et al.'s
+intercellular result in the tumour section is the response of host T cells to a perturbed tumour
+neighbour (`tcells_LFCs.csv`, 113 T-cell genes by 18 targets, 292 entries at q < 0.1). T cells
+carry no library guide, so ADR-003 ("a recipient must carry a confirmed non-target guide")
+excluded them as recipients, and every spillover analysis in the first three passes was tumour
+cell to NTC tumour cell: a contrast the paper never reported. The project refuted a design nobody
+had used on that dataset and left the one they had used untouched.
+
+Fixed with a recipient policy for cell types the library cannot reach
+(`GroupConfig(control_policy="recipient_type", recipient_cell_type="T cell")`; such a cell cannot
+be an undetected sibling of its donor, so ADR-003 does not apply, but guide detection is
+clustered, so `require_labelled_neighbour` matches controls on having a guide-carrying neighbour).
+Four runs on the authors' own 14,232 T cells (`scripts/compare_published_tcell.py`):
+
+| configuration | tests | spillover calls | NTC p<0.05 | NTC-FDP | published hits also called (of 292) | Spearman with published |
+|---|---|---|---|---|---|---|
+| published design (E0, control-only neighbours) | 38,000 | 2,348 | 0.291 | 1.00 | 112 | 0.54 |
+| E1, cell-level null | 44,500 | 496 | 0.082 | 1.00 | 9 | 0.20 |
+| E1, clone-level null | 41,000 | 382 | 0.063 | 0.84 | 7 | 0.20 |
+| E1, 250 um tile strata | 15,500 | 1 | 0.048 | 1.00 | 0 | 0.00 |
+
+The published design is reproduced (its estimates correlate 0.54 with the authors' table and it
+recovers 112 of their 292 hits), and its non-targeting pseudo-targets are called at 26.2% of
+tests at q < 0.1, which is the rate at which it calls real targets. Nothing in the published
+T-cell result survives a matched, calibrated comparison. This is now the central real-data
+result of the paper and is in Figure 7.
+
+**R2. Agreement with the published autonomous effects is barely above chance.** Our autonomous
+estimates for 32 tumour targets correlate with the authors' FR-Perturb profiles at a median
+Spearman of 0.22, against a median of 0.13 and a 95th percentile of 0.35 when a target's estimate
+is correlated with the published profile of a *different* target. Three of 32 targets exceed that
+null (MYD88, MAP2K6, IRF5). Both methods agree on a large component shared by all targets; the
+target-specific components they report mostly do not match
+(`scripts/validate_published_autonomous.py`). The authors call 6,213 gene-target pairs at
+q < 0.1 (about 40% of the panel per target), which is what a model with shared factors produces.
+
+**R3. Autonomous effects do not replicate across sections in Perturb-Multi.** Each of five liver
+sections analysed on its own (`scripts/section_replication.py`): the median Spearman correlation
+of a target's autonomous profile between two sections is 0.023, against 0.017 (95th percentile
+0.164) for mismatched target pairs; 2 of 102 targets exceed that; 205 of 6,196 single-section
+calls at q < 0.1 are called in another section. No spillover test is identified within a single
+section. A hit list from one section of this screen does not predict the next section.
+
+**R4. The strata were vacuous.** The loader labels 14,232 T cells and leaves 172,983 cells as
+"unknown", so "sample by cell type" was two strata and the global null was nearly an
+unstratified permutation. If the regional confounding that only tiles remove were cell-type
+composition, annotating the section should recover calibration without tiles. Annotated
+(`scripts/annotate_cell_types.py`: 10 Leiden clusters on the 500-gene panel, marker scores; the
+authors' T cells land in the T-cell cluster at 97%; 26,805 T cells, 1,251 fibroblasts, 159,159
+tumour or other), the non-targeting rate at p < 0.05 moves from 0.083 to 0.079 overall and from
+0.134 to 0.126 in the first ring. Named cell types explain almost none of it; the result with
+Leiden clusters themselves as strata is recorded in the notebook. The confounding is spatial,
+not compositional, at the resolution this panel allows.
+
+**R5. No positive control.** No dataset here contains a known true intercellular effect, so the
+pipeline's power claims rest on the simulator alone. The Perturb-FISH astrocyte screen (in vitro,
+127 CRISPRi targets, on disk, not loaded) is the nearest thing to a contrast and is in the
+roadmap; a designed positive control is what a referee will ask for and what the project cannot
+supply from public data.
+
+**R6. No external baseline.** Referees will name NCEM, MISTy, CellCharter and squidpy's
+neighbourhood tests. The ladder E0 to E4 is home-made and the comparison is therefore internal.
+Roadmap.
+
+**R7. One in vivo screen carries the paper**, and it is one section with four non-targeting
+guides. Conceded in the third pass; unchanged.
+
+**R8. The venue.** A negative methods result on public data, without new data or experimental
+confirmation, is a Nature Methods "Analysis", Genome Biology or Nature Communications paper if it
+is done completely. It is not a Nature paper, and the roadmap says so.
+
+### C. The reading after four passes
+
+The paper's claim is now the strongest it has been and the narrowest: the design used to report
+intercellular effects in the most cited in vivo spatial CRISPR screen produces its result from
+non-targeting guides at the same rate as from real ones, on the authors' own cells; autonomous
+effects in the other in vivo screen do not replicate between adjacent sections; the clustering
+that was offered as the reason is partly a detection artifact and cannot be separated from guide
+miscalling; and a correctly specified null fixes half of the problem while the other half needs
+local strata that cost most of the data. What the field needs from a screen is stated in
+numbers. What this project still lacks to be published well is stated in docs/ROADMAP.md.

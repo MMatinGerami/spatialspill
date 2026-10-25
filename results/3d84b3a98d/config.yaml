@@ -1,0 +1,23 @@
+cell_type_annotation: results/celltypes/perturb_fish_cell_types.csv
+cell_type_annotation_column: leiden
+clean_controls: true
+control_policy: ntc
+datasets:
+- perturb_fish
+distance_bins_um:
+- 0
+- 15
+- 30
+- 60
+estimator: E1
+fdr: 0.1
+graph:
+  kind: delaunay
+  max_edge_um: 50.0
+  radius_um: 30.0
+min_cells: 5
+n_perm: 200
+seed: 0
+strata:
+- sample
+- cell_type

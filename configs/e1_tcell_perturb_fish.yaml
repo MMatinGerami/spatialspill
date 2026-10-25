@@ -1,0 +1,17 @@
+# Calibrated version of the published tumour-to-T-cell contrast. Recipients are host T cells
+# with no guide; controls are T cells with at least one guide-carrying tumour neighbour (any
+# guide) and no targeting neighbour, so the comparison is matched on guide detection; NTC guides
+# are pseudo-targets (T cells next to NTC-guide tumour cells must show nothing).
+seed: 0
+estimator: E1
+datasets: [perturb_fish]
+graph: {kind: delaunay, max_edge_um: 50.0, radius_um: 30.0}
+distance_bins_um: [0, 15, 30, 60]
+strata: [sample, cell_type]
+control_policy: recipient_type
+recipient_cell_type: T cell
+require_labelled_neighbour: true
+clean_controls: true
+min_cells: 5
+n_perm: 200
+fdr: 0.1

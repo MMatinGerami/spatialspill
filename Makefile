@@ -61,6 +61,16 @@ review: ## third-pass analyses answering the 2026-10-24 review
 	$(PY) scripts/simulator_realism.py --geometry perturb_fish
 	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_clone.yaml
 	$(PY) scripts/call_stability.py --by-interval --runs results/8c106a7091 results/a16b3fdbc3 results/055d929ee0 results/af478b8e52
+	# fourth pass, 2026-10-25: the published tumour-to-T-cell contrast, agreement with published
+	# autonomous effects, cross-section replication, cell-type and state strata
+	for c in e0_published_tcell_perturb_fish e1_tcell_perturb_fish e1_tcell_perturb_fish_clone e1_tcell_perturb_fish_tile250; do \
+	  $(PY) scripts/run_pipeline.py --config configs/$$c.yaml || exit 1; done
+	$(PY) scripts/compare_published_tcell.py --results $$(grep -l recipient_type results/*/config.yaml | xargs -n1 dirname)
+	$(PY) scripts/validate_published_autonomous.py --results results/5d30bb4682
+	$(PY) scripts/section_replication.py --n-perm 100
+	$(PY) scripts/annotate_cell_types.py --dataset perturb_fish
+	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_fish_annot.yaml
+	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_fish_leiden.yaml
 	$(PY) scripts/aggregate_results.py
 
 analyze: ## downstream analysis on the latest E2 runs

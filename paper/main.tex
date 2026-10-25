@@ -116,6 +116,7 @@ must yield null autonomous and spillover estimates at the nominal rate. Every an
 reports this check.
 
 \subsection{Same-target cells cluster in four of five screens, and guide detection clusters too}
+\label{sec:design}
 Figure~\ref{fig:clonality} summarises the audit. The clustering statistic has to say what it
 holds fixed. Permuting target labels over every cell in a stratum randomises which cells share a
 target and, at the same time, which cells carry a guide call at all; since detection is itself
@@ -153,7 +154,7 @@ must carry a confirmed guide other than $g$ (non-targeting by default).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig1_clonality.png}
+\includegraphics[width=\textwidth]{figures/fig1_clonality.pdf}
 \caption{Same-target clustering across datasets. Left: observed over expected same-target
 adjacent pairs on the pruned Delaunay graph (log scale), against a null that randomises guide
 detection together with guide identity (grey) and against one that holds detection fixed (blue,
@@ -177,6 +178,64 @@ own non-targeting pseudo-targets reach $p<0.05$ in \EZeroRealNtcP{} of their tes
 the effect slightly more often than a real one, the non-targeting-estimated false discovery
 proportion is \EZeroRealSpillFdp, and the signal is a property of the neighbourhood rather than of
 the perturbation. Nothing about this conclusion depends on the simulator.
+
+\subsection{The published intercellular result itself, retested on the same cells}
+\label{sec:tcell}
+The intercellular result Binan et al.\ report for the tumour section is not tumour cell to tumour
+cell. It is the response of host T cells to a perturbed tumour neighbour: 113 T-cell genes by 18
+tumour targets, 292 entries at $q<0.1$, from T cells with a perturbed neighbour against T cells
+whose neighbours carry only control guides. T cells carry no library guide, so the recipient rule
+of Section~\ref{sec:design}, which exists because an unlabelled tumour cell next to a perturbed
+one is often its undetected sibling, excluded them; a T cell cannot be a sibling of a tumour
+clone. We therefore added a recipient policy for cell types the library cannot reach: recipients
+are T cells with no guide call, controls are T cells with at least one guide-carrying tumour
+neighbour and no targeting neighbour (so that the comparison is matched on guide detection, which
+is spatially clustered), and non-targeting guides on tumour cells are pseudo-targets, since a T
+cell next to a tumour cell carrying a non-targeting guide must show nothing.
+
+Run as published (no strata, no null, control-only neighbours as controls), the design is
+reproduced: our estimates correlate with the authors' table at a median Spearman of
+\TcEZeroPubRho{} over targets and \TcEZeroPubHitsCalled{} of their \TcEZeroPubHits{} hits are called
+(Figure~\ref{fig:tcell}a). Its non-targeting pseudo-targets are called at \TcEZeroNtcQ{} of tests at
+$q<0.1$ and reach $p<0.05$ in \TcEZeroNtcP, for a non-targeting-estimated false discovery
+proportion of \TcEZeroSpillFdp{} over \TcEZeroSpillHits{} calls. With the stratified estimator and the
+cell-level null the non-targeting rate falls to \TcEOneNtcP{} (\TcEOneNtcRZero{} in the first ring)
+and \TcEOnePubHitsCalled{} published hits remain; with the clone-level null, \TcCloneNtcP{} and
+\TcClonePubHitsCalled; with tile strata, \TcTileNtcP{} and \TcTilePubHitsCalled{} of
+\TcTilePubHits{} published hits, from \TcTileSpillHits{} call in \TcTileTests{} tests
+(Figure~\ref{fig:tcell}b, c). The published T-cell result is a property of the neighbourhood
+contrast, not of the perturbation, on the authors' own cells.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_tcell.pdf}
+\caption{The published tumour-to-T-cell contrast of Perturb-FISH, reproduced and calibrated.
+\textbf{a}, Our estimate of the published contrast against the authors' FR-Perturb log fold
+change, all targets and T-cell genes pooled. \textbf{b}, Non-targeting pseudo-targets with
+$P<0.05$ for the published design and the three calibrated configurations; dashed line, nominal.
+\textbf{c}, Published effects at $q<0.1$ (grey) and the number also called by each configuration
+(blue). Source: \texttt{results/*/published\_tcell\_agreement.json}.}
+\label{fig:tcell}
+\end{figure}
+
+\subsection{Agreement with the published autonomous effects}
+Our autonomous estimates for \PubAutoTargets{} tumour targets correlate with the authors'
+FR-Perturb profiles at a median Spearman of \PubAutoRho. When a target's estimate is correlated
+with the published profile of a different target instead, the median is \PubAutoNullRho{} and the
+95th percentile \PubAutoNullQ; \PubAutoAbove{} of \PubAutoTargets{} targets exceed it (MYD88,
+MAP2K6, IRF5). The two methods agree on a component shared by every target and mostly disagree
+on the target-specific ones. The authors call \PubAutoHits{} gene-target pairs at $q<0.1$, about
+40\% of the panel per target; we call \PubAutoHitsCalled{} of them.
+
+\subsection{Autonomous effects do not replicate across sections in Perturb-Multi}
+\label{sec:replication}
+Perturb-Multi is the one screen with several sections. Analysing \RepSections{} sections
+separately, the median Spearman correlation of a target's autonomous profile between two sections
+is \RepRho{} over \RepTargets{} targets, against \RepNullRho{} (95th percentile \RepNullQ) for
+mismatched target pairs; \RepAbove{} targets exceed that threshold, and \RepCallsReplicated{} of
+\RepCallsMade{} single-section calls at $q<0.1$ are called in another section. No spillover test
+reaches positivity within a single section. A hit list from one section of this screen does not
+predict the next.
 
 \subsection{Global permutation nulls are anticonservative; a spatial basis restores calibration}
 Figure~\ref{fig:calib} shows the non-targeting calibration of each estimator configuration on
@@ -223,7 +282,7 @@ what the clone null produces: the cell-level null under-predicts it by \FishCell
 With few treated clusters, cluster-robust variances and the wild cluster bootstrap are both
 unreliable while cluster-level randomisation inference remains valid
 \citep{mackinnon2020randomization}, which is why this is a null rather than a clustered standard
-error; the clustered-standard-error variant (E2 with tile clusters, amendment A6) does fail its
+error; the clustered-standard-error variant (E2 with tile clusters) does fail its
 gate.
 
 The clone null helps and does not cure. On Perturb-FISH with the same estimator and the same
@@ -239,9 +298,22 @@ at 40,000 cells; spillover power stays at zero for both. Roughly half of the fir
 clustered exposure, which a design-based null removes without discarding data, and the rest is
 regional confounding, which only local strata remove and which costs most of the tests.
 
+Is the regional part cell-type composition? The loader labels 14,232 T cells and leaves the
+remaining cells unassigned, so the sample-by-cell-type strata of the primary analysis were two
+strata. Annotating the section (Leiden clustering on the 500-gene panel with marker scores,
+\AnnotClusters{} clusters; \AnnotNTCell{} T cells, of which the authors' T cells are recovered at
+\AnnotTcellRecovery, \AnnotNFibroblast{} fibroblasts, \AnnotNTumourOther{} tumour or other) and
+rerunning the same configuration moves the non-targeting rate from \CellNullNtcP{} to
+\AnnotTypesNtcP{} overall and from \CellNullNtcRZero{} to \AnnotTypesNtcRZero{} in the first
+ring. Using the \AnnotClusters{} Leiden clusters themselves as strata, which conditions on
+transcriptional state rather than on named types, gives \AnnotLeidenNtcP{} over
+\AnnotLeidenTests{} tests, with the first ring no longer identified. State strata take part of
+the excess at a cost in tests comparable to tiles; named types take almost none of it. At the
+resolution this panel allows, the confounding is spatial rather than compositional.
+
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig2_calibration_real.png}
+\includegraphics[width=\textwidth]{figures/fig2_calibration_real.pdf}
 \caption{Non-targeting calibration on real data. Fraction of NTC pseudo-target tests with
 $p<0.05$ for the autonomous contrast and for the two outer rings, per estimator
 configuration. Dashed line: nominal 0.05. Source: \texttt{results/summary/real\_data\_calibration.csv}.}
@@ -281,7 +353,7 @@ estimator and scenario, the value is their mean. Source:
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig3_benchmark.png}
+\includegraphics[width=\textwidth]{figures/fig3_benchmark.pdf}
 \caption{Simulator benchmark for spillover in the outer rings: NTC false positives, power at
 $q<0.1$ and false discovery proportion, by scenario and estimator. Source:
 \texttt{paper/tables/benchmark\_spillover.csv}.}
@@ -308,7 +380,7 @@ null), whose non-targeting rates on this dataset are nominal (\FishNtcPAuto{} au
 \FishAutoHits{} autonomous calls over \FishNTests{} tests against a non-targeting expectation of
 about 8, and \FishSpillHits{} spillover calls against an expectation of 0 (ring-level numbers in
 the notebook). The thousands of calls produced by the same model with analytic standard
-errors (notebook entries of 07:47 to 08:03) were products of anticonservative uncertainty,
+errors (superseded runs recorded in the notebook) were products of anticonservative uncertainty,
 as their NTC-estimated false discovery proportions of 0.3 to 0.5 had indicated. The bleed-through detector applied to the E2
 profiles finds no proportional transfer of the autonomous profile into the first ring
 beyond a minor component (variance explained in the first ring minus the last ring:
@@ -331,7 +403,7 @@ failure of a pixel-level design rather than evidence about spillover.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.7\textwidth]{figures/fig4_ranking.png}
+\includegraphics[width=0.7\textwidth]{figures/fig4_ranking.pdf}
 \caption{Niche-remodelling ranking in Perturb-FISH (E2 with spatial basis, rings 15 to
 60~$\mu$m). Red: above the 95th percentile of NTC pseudo-target scores (dashed). Source:
 \texttt{paper/tables/niche\_ranking\_fish.csv}.}
@@ -414,7 +486,7 @@ autonomous profiles, by scenario and guide detection rate. Source:
 \input{tables/sibling.tex}
 \end{table}
 
-\subsection{Prediction from gene embeddings fails honestly}
+\subsection{Gene embeddings do not predict held-out effect profiles}
 Leave-one-target-out kernel ridge regression from Replogle K562 Perturb-seq embeddings
 \citep{replogle2022} or GO embeddings predicts held-out autonomous profiles with mean
 $r$ = \FishPredRepAuto{} (permuted-embedding null \FishPredNullRepAuto) and spillover
@@ -466,6 +538,9 @@ randomised guide detection together with guide identity and overstated clonality
 times across these datasets; in Spatial Perturb-seq the whole effect was detection clustering.
 Detection clustering is a finding in itself: a cell without a guide call is not a spatially random
 cell.
+\item There is no positive control: no dataset here contains a known true intercellular effect,
+so the power claims rest on the simulator. No external method (NCEM, MISTy, CellCharter) was run
+through the same calibration; the comparison is internal to the ladder.
 \item Perturb-FISH, which carries the primary analysis, is a single tissue section
 ($n$ samples $=1$). Assumption A1 has no observable implication within it, the sample stratum is
 vacuous and there is no biological replication. Non-targeting calibration rests on 4 pseudo-targets

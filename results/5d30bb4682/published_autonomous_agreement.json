@@ -1,0 +1,12 @@
+{
+  "results": "5d30bb4682",
+  "n_targets": 32,
+  "median_spearman": 0.22210786175105607,
+  "fraction_spearman_above_0.3": 0.21875,
+  "mismatched_target_null_median": 0.12865986036049004,
+  "mismatched_target_null_q95": 0.3543633528240688,
+  "targets_above_null_q95": 3,
+  "published_hits_total": 6213,
+  "published_hits_we_call": 261,
+  "our_hits_total": 525
+}

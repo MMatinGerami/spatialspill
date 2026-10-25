@@ -14,23 +14,48 @@ from spatialspill.exposure import NTC_PREFIX, Exposure
 class GroupConfig:
     # "ntc": NTC cells are recipients/controls; "any_other_guide": any cell with a confirmed guide
     # other than the target (NTC or another targeting guide); "unperturbed": any cell without a
-    # targeting guide (includes cells with no call; not recommended under clonal growth, ADR-003)
+    # targeting guide (includes cells with no call; not recommended under clonal growth, ADR-003);
+    # "recipient_type": cells of ``recipient_cell_type`` that carry no guide at all. The last one
+    # is for cross-type spillover onto a population the library never reached (host T cells
+    # around perturbed tumour cells in Perturb-FISH): such a recipient cannot be an undetected
+    # sibling of its donor, so ADR-003 does not apply to it, but guide detection is spatially
+    # clustered, so ``require_labelled_neighbour`` keeps only recipients and controls that have at
+    # least one guide-carrying neighbour (of any guide) within D_max, matching that structure.
     control_policy: str = "ntc"
     clean_controls: bool = (
         True  # recipients/controls must have no other perturbed neighbour within D_max
     )
+    recipient_cell_type: str | None = None
+    require_labelled_neighbour: bool = False
 
 
 def eligible_recipients(
-    exp: Exposure, is_ntc: np.ndarray, is_perturbed: np.ndarray, cfg: GroupConfig
+    exp: Exposure,
+    is_ntc: np.ndarray,
+    is_perturbed: np.ndarray,
+    cfg: GroupConfig,
+    cell_type: np.ndarray | None = None,
 ) -> np.ndarray:
     if cfg.control_policy == "ntc":
-        return is_ntc.copy()
-    if cfg.control_policy == "unperturbed":
-        return ~is_perturbed
-    if cfg.control_policy == "any_other_guide":
-        return is_ntc | is_perturbed  # own-target cells are removed per target below
-    raise ValueError(cfg.control_policy)
+        elig = is_ntc.copy()
+    elif cfg.control_policy == "unperturbed":
+        elig = ~is_perturbed
+    elif cfg.control_policy == "any_other_guide":
+        elig = is_ntc | is_perturbed  # own-target cells are removed per target below
+    elif cfg.control_policy == "recipient_type":
+        if cfg.recipient_cell_type is None or cell_type is None:
+            raise ValueError(
+                "control_policy='recipient_type' needs recipient_cell_type and cell_type"
+            )
+        elig = (np.asarray(cell_type).astype(str) == cfg.recipient_cell_type) & (
+            np.asarray(exp.labels) == "none"
+        )
+    else:
+        raise ValueError(cfg.control_policy)
+    if cfg.require_labelled_neighbour:
+        any_labelled = np.asarray(exp.total_count_matrix().sum(axis=1)).ravel() > 0
+        elig = elig & any_labelled
+    return elig
 
 
 def group_masks(
@@ -38,6 +63,7 @@ def group_masks(
     is_ntc: np.ndarray,
     is_perturbed: np.ndarray,
     cfg: GroupConfig,
+    cell_type: np.ndarray | None = None,
 ) -> tuple[sp.csr_matrix, list[sp.csr_matrix], sp.csr_matrix]:
     """Indicator matrices (cells x targets).
 
@@ -51,7 +77,7 @@ def group_masks(
     Z = exp.label_matrix(labels)  # n x K: cell carries target k
     tot = exp.total_count_matrix()  # n x K: number of target-k neighbours within D_max
     any_pert = exp.any_perturbed_within  # n: number of perturbed neighbours (targeting guides)
-    elig = eligible_recipients(exp, is_ntc, is_perturbed, cfg)
+    elig = eligible_recipients(exp, is_ntc, is_perturbed, cfg, cell_type)
 
     # neighbours perturbed with something other than target k
     is_pert_target = np.array(

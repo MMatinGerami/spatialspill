@@ -75,15 +75,20 @@ Nothing in `data/raw` is tracked by git.
 ### Not public (as of 2026-10-04)
 - PerturbView (doi:10.1038/s41587-024-02391-0): images "will be available on Image Data Resource";
   no IDR record found.
-- PerturbSpace (doi:10.64898/2026.05.25.727765): data upon publication.
+- PerturbSpace, "Spatially resolved, multimodal in vivo Perturb-seq using antibody-based cell
+  hashing" (preprint doi:10.64898/2026.05.25.727765): data upon publication.
 - SPACE (doi:10.1101/2025.09.14.675819): no accession found.
 
 ## Supporting data
 (Filled in when verification completes.)
 
 ### Perturb-FISH (Binan et al.), Cell 2025. Accessible: yes (Brain Image Library)
-- Paper: doi:10.1016/j.cell.2025.02.012 (CC BY). PMID 40081369. Preprint doi:10.1101/2023.11.30.569494.
-- Data: Brain Image Library doi:10.35077/ace-gem-get (CC BY 4.0), anonymous HTTPS directory
+- Paper: "Simultaneous CRISPR screening and spatial transcriptomics reveal intracellular,
+  intercellular, and functional transcriptional circuits", doi:10.1016/j.cell.2025.02.012
+  (CC BY). PMID 40081369. Preprint (same title, "reveals") doi:10.1101/2023.11.30.569494.
+- Data: Brain Image Library doi:10.35077/ace-gem-get, registered as "Perturb-FISH simultaneous
+  CRISPR screening and spatial transcriptomics in astrocytes" (the deposit also holds the
+  tumour and THP1 screens) (CC BY 4.0), anonymous HTTPS directory
   `https://download.brainimagelibrary.org/0c/bd/0cbd479c521afff9/`. About 26 TB in total (raw
   images); the processed "finaltables" are small. GEO GSE221321 is the matched compressed
   Perturb-seq (scRNA-seq), not spatial. No h5ad is provided; tables are linked by row order.
@@ -107,7 +112,7 @@ Nothing in `data/raw` is tracked by git.
 
 | Resource | Location | Size | Licence | Use |
 |---|---|---|---|---|
-| Replogle 2022 pseudobulk (K562 essential, K562 gwps, RPE1; raw and normalised) | figshare doi:10.25452/figshare.plus.20029387, files 35773070 / 35780870 / 35774443 / 35773217 / 35775581 / 35775512 | 80 to 375 MB each | CC BY 4.0 | priors on autonomous effects; perturbation-derived gene embeddings |
+| Replogle 2022 pseudobulk (K562 essential, K562 gwps, RPE1; raw and normalised), "Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq" processed datasets | figshare doi:10.25452/figshare.plus.20029387, files 35773070 / 35780870 / 35774443 / 35773217 / 35775581 / 35775512 | 80 to 375 MB each | CC BY 4.0 | priors on autonomous effects; perturbation-derived gene embeddings |
 | Replogle 2022 single cell via scPerturb | Zenodo doi:10.5281/zenodo.13350497 (`ReplogleWeissman2022_*.h5ad`) | 1.2 to 8.8 GB | CC BY 4.0 | not needed if pseudobulk suffices |
 | Allen Brain Cell Atlas MERFISH (Yao 2023, 500 genes), per-section h5ad | `s3://allen-brain-cell-atlas/expression_matrices/MERFISH-C57BL6J-638850-sections/20240330/` | 23 to 261 MB per section | Allen terms (CC BY 4.0) | empirical null spatial correlation (brain) |
 | 10x Xenium public: mouse brain (v1, 5K), human lung cancer FFPE (v1, 5K) | cf.10xgenomics.com/samples/xenium/... `cell_feature_matrix.h5`, `cells.parquet` | 3 to 104 MB (matrices) | 10x dataset terms (CC BY 4.0, not re-verified) | empirical null (lung, brain) |

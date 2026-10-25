@@ -95,3 +95,42 @@ def test_clone_null_rejects_zero_radius():
         E1Stratified(null="clone", clone_radius_um=0.0)
     with pytest.raises(ValueError):
         E1Stratified(null="nonsense")
+
+
+def test_recipient_type_policy_selects_unlabelled_cells_of_that_type():
+    import numpy as np
+    import scipy.sparse as sp
+
+    from spatialspill.estimators.groups import GroupConfig, eligible_recipients
+    from spatialspill.exposure import Exposure
+
+    # four cells: two tumour (one with guide A, one NTC), two T cells (no guide)
+    labels = np.array(["A", "NTC:g1", "none", "none"])
+    ring = sp.csr_matrix(np.array([[0, 1, 1, 0], [1, 0, 1, 0], [1, 1, 0, 0], [0, 0, 0, 0]], float))
+    exp = Exposure(["A", "NTC:g1"], [0.0, 10.0], [ring], labels, {"A": True, "NTC:g1": False})
+    cell_type = np.array(["tumour", "tumour", "T cell", "T cell"])
+    is_ntc = labels == "NTC:g1"
+    is_pert = labels == "A"
+    cfg = GroupConfig(control_policy="recipient_type", recipient_cell_type="T cell")
+    assert eligible_recipients(exp, is_ntc, is_pert, cfg, cell_type).tolist() == [
+        False,
+        False,
+        True,
+        True,
+    ]
+    cfg2 = GroupConfig(
+        control_policy="recipient_type",
+        recipient_cell_type="T cell",
+        require_labelled_neighbour=True,
+    )
+    # the fourth cell has no neighbour at all, so it drops out
+    assert eligible_recipients(exp, is_ntc, is_pert, cfg2, cell_type).tolist() == [
+        False,
+        False,
+        True,
+        False,
+    ]
+    import pytest
+
+    with pytest.raises(ValueError):
+        eligible_recipients(exp, is_ntc, is_pert, cfg, None)

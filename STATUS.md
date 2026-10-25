@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-10-24
+Last updated: 2026-10-25
 
 ## Achieved
 
@@ -88,10 +88,33 @@ of that date.
 - Tooling: `scripts/check_citations.py` now verifies that a DOI is the work it is cited as, not
   only that it resolves. It caught a wrong DOI in this pass's own first draft.
 
-## Closed (2026-10-19, reopened and closed again 2026-10-24)
+## Fourth pass (2026-10-25): presentation and the published T-cell contrast
 
-The project is finished. Nothing is running, and no further analysis is planned beyond the
-third pass recorded above (ADR-004).
+- The published intercellular result in Perturb-FISH (tumour cell to host T cell) had never been
+  tested, because T cells carry no guide and ADR-003 excluded them. A recipient policy for cell
+  types the library cannot reach was added. The published design is reproduced on the authors'
+  own T cells (Spearman 0.54, 112 of 292 hits) and calls non-targeting guides at 26% of tests at
+  q < 0.1 (FDP 1.0); under calibrated configurations 9, 7 and 0 of the 292 published hits remain.
+- Our autonomous estimates agree with the authors' FR-Perturb profiles only slightly above a
+  mismatched-target null (3 of 32 targets); autonomous effects in Perturb-Multi do not replicate
+  between sections (2 of 102 targets, 205 of 6,196 calls).
+- Perturb-FISH annotated into cell types and transcriptional states: named types explain almost
+  none of the miscalibration (0.083 to 0.079); state strata take part of it at a cost in tests
+  comparable to tiles (0.068 over 27,500 tests).
+- Journal-style figures (`src/spatialspill/plotting.py`), rewritten README, cleaned manuscript
+  prose, docs/ROADMAP.md on what publication at a strong venue would need.
+
+## Open
+
+Not finished, and listed with what each needs in docs/ROADMAP.md: all 11 Perturb-Multi
+sections; external baselines (NCEM, squidpy) through the same calibration; the Perturb-FISH
+astrocyte screen; E4 uncertainty; a positive control; statistician and supervisor review;
+manuscript to journal format.
+
+## Closed (2026-10-19, reopened 2026-10-24 and 2026-10-25)
+
+The repository stays private (ADR-004). The analyses are complete as far as the public data
+allow; the work that remains before submission is in docs/ROADMAP.md.
 
 - Exploratory Perturb-DBiT E2 finished (results/8d9f6e37b2): not calibrated (NTC q < 0.10
   fraction 0.092, NTC-estimated FDP about 0.4), as expected for pixel units; in the write-up

@@ -1,0 +1,15 @@
+{
+  "results": "203e6014a3",
+  "estimator": "E0_neighbour_ttest",
+  "recipient_group": "all",
+  "targets_identified": 18,
+  "published_hits_total": 292,
+  "published_hits_we_call": 112,
+  "our_calls_total": 474,
+  "median_spearman": 0.5385166286774064,
+  "ntc_p05_spillover": 0.2915,
+  "ntc_q_spillover": 0.262,
+  "ntc_fdp_spillover": 1.0,
+  "ntc_tests": 2000,
+  "n_spillover_hits_run": 2348
+}

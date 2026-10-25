@@ -15,11 +15,29 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+SHORT = {
+    "perturb_fish": "Perturb-FISH",
+    "perturb_multi": "Perturb-Multi",
+    "perturb_map": "Perturb-map",
+    "perturb_dbit": "Perturb-DBiT",
+    "spatial_perturbseq": "Spatial Perturb-seq",
+}
+import sys  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "src"))
+from spatialspill.plotting import (  # noqa: E402
+    COLOR,
+    apply_style,
+    asym_err,
+    figure,
+    panel_label,
+    save,
+)
+
 RES = ROOT / "results"
 FIG = ROOT / "paper" / "figures"
 TAB = ROOT / "paper" / "tables"
@@ -64,38 +82,37 @@ def fig_clonality() -> None:
             }
         )
     df = pd.DataFrame(rows)
-    fig, ax = plt.subplots(1, 3, figsize=(13, 3.8))
+    labels = [SHORT.get(d, d) for d in df["dataset"]]
+    fig, ax = figure("double", 55, ncols=3)
     xpos = np.arange(len(df))
-    ax[0].bar(xpos - 0.2, df["ratio"], width=0.4, color="#bbbbbb", label="detection randomised")
-    err = np.vstack(
-        [
-            (df["ratio_cond"] - df["ratio_cond_lo"]).to_numpy(),
-            (df["ratio_cond_hi"] - df["ratio_cond"]).to_numpy(),
-        ]
-    )
+    ax[0].bar(xpos - 0.2, df["ratio"], width=0.4, color=COLOR["old"], label="detection randomised")
     ax[0].bar(
         xpos + 0.2,
         df["ratio_cond"],
         width=0.4,
-        color="#4477aa",
-        yerr=np.abs(err),
-        capsize=2,
+        color=COLOR["new"],
+        yerr=asym_err(df["ratio_cond"], df["ratio_cond_lo"], df["ratio_cond_hi"]),
+        error_kw={"lw": 0.6, "capsize": 1.5, "capthick": 0.6},
         label="detection held fixed",
     )
     ax[0].set_xticks(xpos)
-    ax[0].set_xticklabels(df["dataset"])
+    ax[0].set_xticklabels(labels)
     ax[0].set_yscale("log")
-    ax[0].set_ylabel("same-target adjacent pairs, observed / null")
-    ax[0].axhline(1, color="k", lw=0.8)
-    ax[0].legend(fontsize=7, frameon=False)
-    ax[1].bar(df["dataset"], df["frac_in_components"], color="#ee7733")
-    ax[1].set_ylabel("assigned cells in same-guide components")
-    ax[2].bar(df["dataset"], df["misassign_cor"], color="#cc3311")
-    ax[2].set_ylabel("r(autonomous, unassigned-neighbour profile)")
-    for a_ in ax:
-        a_.tick_params(axis="x", rotation=30, labelsize=8)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig1_clonality.png", dpi=150)
+    ax[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax[0].set_ylabel("Same-target adjacent pairs,\nobserved / expected")
+    ax[0].axhline(1, color=COLOR["nominal"], lw=0.6)
+    ax[0].legend(loc="upper right")
+    ax[1].bar(labels, df["frac_in_components"], color=COLOR["ring1"])
+    ax[1].set_ylabel("Guide-assigned cells in\nsame-guide components")
+    ax[2].bar(labels, df["misassign_cor"].fillna(0), color=COLOR["autonomous"])
+    ax[2].set_ylabel("r(autonomous profile,\nunassigned-neighbour profile)")
+    for a_, letter in zip(ax, "abc"):
+        a_.tick_params(axis="x", rotation=30)
+        for lab in a_.get_xticklabels():
+            lab.set_ha("right")
+        panel_label(a_, letter)
+    fig.subplots_adjust(wspace=0.45)
+    save(fig, FIG / "fig1_clonality")
     df.to_csv(TAB / "clonality.csv", index=False)
 
 
@@ -107,22 +124,33 @@ def fig_calibration(fish: Path, multi: Path) -> None:
         + np.where(summ["spatial_basis"] > 0, " +basis" + summ["spatial_basis"].astype(str), "")
         + np.where(summ["tile_um"] > 0, " tile" + summ["tile_um"].astype(int).astype(str), "")
     )
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.5), sharey=True)
-    for ax, ds in zip(axes, ["perturb_fish", "perturb_multi"]):
+    if "perm_null" in summ.columns:
+        summ["label"] = summ["label"] + np.where(
+            summ["perm_null"].astype(str) == "clone", " clone null", ""
+        )
+    # the bin-sensitivity reruns share a label with the primary tile run; keep one row per label
+    summ = summ.drop_duplicates(subset=["dataset", "label"], keep="first")
+    if "control_policy" in summ.columns:
+        summ["label"] = summ["label"] + np.where(
+            summ["control_policy"].astype(str) == "recipient_type", " T-cell recipients", ""
+        )
+    fig, axes = figure("double", 62, ncols=2, sharey=True)
+    for ax, ds, letter in zip(axes, ["perturb_fish", "perturb_multi"], "ab"):
         s = summ[summ["dataset"] == ds]
         x = np.arange(len(s))
         w = 0.27
-        ax.bar(x - w, s["ntc_p05_auto"], w, label="autonomous", color="#cc3311")
-        ax.bar(x, s["ntc_p05_r1"], w, label="ring 1", color="#ee7733")
-        ax.bar(x + w, s["ntc_p05_r2"], w, label="ring 2", color="#4477aa")
-        ax.axhline(0.05, color="k", ls="--", lw=1)
+        ax.bar(x - w, s["ntc_p05_auto"], w, label="autonomous", color=COLOR["autonomous"])
+        ax.bar(x, s["ntc_p05_r1"], w, label="15 to 30 \u00b5m", color=COLOR["ring1"])
+        ax.bar(x + w, s["ntc_p05_r2"], w, label="30 to 60 \u00b5m", color=COLOR["ring2"])
+        ax.axhline(0.05, color=COLOR["nominal"], ls=(0, (3, 2)), lw=0.6)
         ax.set_xticks(x)
-        ax.set_xticklabels(s["label"], rotation=35, ha="right", fontsize=8)
-        ax.set_title(ds)
-    axes[0].set_ylabel("NTC pseudo-targets with p < 0.05")
-    axes[0].legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig2_calibration_real.png", dpi=150)
+        ax.set_xticklabels(s["label"], rotation=35, ha="right")
+        ax.set_title(SHORT[ds])
+        panel_label(ax, letter)
+    axes[0].set_ylabel("Non-targeting pseudo-targets\nwith P < 0.05")
+    axes[0].legend(loc="upper right")
+    fig.subplots_adjust(wspace=0.12)
+    save(fig, FIG / "fig2_calibration_real")
 
 
 def fig_benchmark(bench: Path | None, gate: Path | None) -> None:
@@ -136,23 +164,28 @@ def fig_benchmark(bench: Path | None, gate: Path | None) -> None:
         return
     s = pd.concat(frames)
     sp = s[(s["kind"] == "spillover") & (s["ring"] > 0)]
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
-    for ax, metric, title in zip(
-        axes,
-        ["ntc_fpr_p05", "power_q", "fdp_q"],
-        ["NTC false positives (p<0.05)", "power at q<0.1", "false discovery proportion at q<0.1"],
-    ):
+    fig, axes = figure("double", 60, ncols=3)
+    titles = [
+        "Non-targeting false positives (P < 0.05)",
+        "Power at q < 0.1",
+        "False discovery proportion at q < 0.1",
+    ]
+    for ax, metric, title, letter in zip(axes, ["ntc_fpr_p05", "power_q", "fdp_q"], titles, "abc"):
         piv = sp.pivot_table(index="scenario", columns="estimator", values=metric, aggfunc="mean")
-        piv.plot(kind="bar", ax=ax, width=0.85)
+        piv.plot(kind="bar", ax=ax, width=0.85, legend=False)
         ax.set_title(title)
-        ax.tick_params(axis="x", rotation=30, labelsize=8)
-        ax.legend(fontsize=7)
+        ax.set_xlabel("")
+        ax.tick_params(axis="x", rotation=30)
+        for lab in ax.get_xticklabels():
+            lab.set_ha("right")
         if metric == "ntc_fpr_p05":
-            ax.axhline(0.05, color="k", ls="--", lw=1)
+            ax.axhline(0.05, color=COLOR["nominal"], ls=(0, (3, 2)), lw=0.6)
+            ax.legend(ncol=2, loc="upper left")
         if metric == "fdp_q":
-            ax.axhline(0.1, color="k", ls="--", lw=1)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig3_benchmark.png", dpi=150)
+            ax.axhline(0.1, color=COLOR["nominal"], ls=(0, (3, 2)), lw=0.6)
+        panel_label(ax, letter)
+    fig.subplots_adjust(wspace=0.3)
+    save(fig, FIG / "fig3_benchmark")
     agg = (
         sp.groupby(["scenario", "estimator"])[["ntc_fpr_p05", "power_q", "auroc", "fdp_q"]]
         .mean()
@@ -174,25 +207,26 @@ def fig_benchmark(bench: Path | None, gate: Path | None) -> None:
 
 def fig_ranking(fish: Path) -> None:
     rk = pd.read_csv(fish / "niche_ranking.csv")
-    fig, ax = plt.subplots(figsize=(7, 6))
+    fig, ax = figure("single", 95)
     rk = rk.sort_values("score")
     ax.barh(
         rk["target"],
         rk["score"],
-        color=np.where(rk["score"] > rk["ntc_score_q95"].iloc[0], "#cc3311", "#bbbbbb"),
+        color=np.where(
+            rk["score"] > rk["ntc_score_q95"].iloc[0], COLOR["autonomous"], COLOR["old"]
+        ),
     )
     ax.axvline(
         rk["ntc_score_q95"].iloc[0],
-        color="k",
-        ls="--",
-        lw=1,
-        label="NTC pseudo-target 95th percentile",
+        color=COLOR["nominal"],
+        ls=(0, (3, 2)),
+        lw=0.6,
+        label="non-targeting 95th percentile",
     )
-    ax.set_xlabel("niche score (mean z^2 - 1, rings 1 and 2)")
-    ax.legend(fontsize=8)
-    ax.tick_params(axis="y", labelsize=7)
-    fig.tight_layout()
-    fig.savefig(FIG / "fig4_ranking.png", dpi=150)
+    ax.set_xlabel("Niche score (mean z\u00b2 \u2212 1, 15 to 60 \u00b5m)")
+    ax.legend(loc="lower right")
+    ax.tick_params(axis="y", labelsize=5)
+    save(fig, FIG / "fig4_ranking")
     rk.to_csv(TAB / "niche_ranking_fish.csv", index=False)
 
 
@@ -464,6 +498,7 @@ def numbers(fish: Path, multi: Path, gate: Path | None) -> None:
         add("SibRealAgreeUnc", j.get("sign_agreement_uncorrected"), "{:.2f}")
         add("SibRealRCor", j.get("r_corrected"), "{:.2f}")
     third_pass_macros(add, macros)
+    fourth_pass_macros(add, macros)
     lines = [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in macros.items()]
     (TAB / "numbers.tex").write_text("\n".join(lines) + "\n")
 
@@ -556,6 +591,174 @@ def third_pass_macros(add, macros: dict[str, object]) -> None:
                 add(f"ExpEff{tag}", float(k["median_exposure_effect"]), "{:.1f}")
 
 
+def fourth_pass_macros(add, macros: dict[str, object]) -> None:
+    """Macros for the 2026-10-25 pass: T-cell contrast, published agreement, replication."""
+    # T-cell recipient runs, one per (estimator, null, tiles)
+    runs = []
+    for q in RES.glob("*/perturb_fish_calibration.json"):
+        d = q.parent
+        if _cfg_get(d, "control_policy") != "recipient_type":
+            continue
+        est = _cfg_get(d, "estimator", "E1")
+        null = _cfg_get(d, "perm_null", "cell")
+        tile = _cfg_get(d, "tile_um", 0) or 0
+        tag = (
+            "TcEZero"
+            if est == "E0"
+            else ("TcClone" if null == "clone" else ("TcTile" if tile else "TcEOne"))
+        )
+        runs.append((tag, d, q.stat().st_mtime))
+    seen = {}
+    for tag, d, _mt in sorted(runs, key=lambda r: r[2]):
+        seen[tag] = d
+    for tag, d in seen.items():
+        r = json.loads((d / "perturb_fish_calibration.json").read_text())
+        add(f"{tag}Tests", int(r["n_tests"]))
+        add(f"{tag}SpillHits", int(r["n_spillover_hits"]))
+        add(f"{tag}NtcP", r.get("ntc_p05_spillover"), "{:.3f}")
+        add(f"{tag}NtcQ", r.get("ntc_q_spillover"), "{:.3f}")
+        add(f"{tag}NtcRZero", r.get("ntc_p05_ring0"), "{:.3f}")
+        add(f"{tag}NtcROne", r.get("ntc_p05_ring1"), "{:.3f}")
+        add(f"{tag}NtcRTwo", r.get("ntc_p05_ring2"), "{:.3f}")
+        add(f"{tag}SpillFdp", r.get("ntc_fdp_spillover"), "{:.2f}")
+        ag = d / "published_tcell_agreement.json"
+        if ag.exists():
+            j = json.loads(ag.read_text())
+            add(f"{tag}PubHits", int(j["published_hits_total"]))
+            add(f"{tag}PubHitsCalled", int(j["published_hits_we_call"]))
+            add(f"{tag}PubRho", j["median_spearman"], "{:.2f}")
+            add(f"{tag}Calls", int(j["our_calls_total"]))
+    # agreement of autonomous estimates with the published FR-Perturb profiles
+    ag = sorted(RES.glob("*/published_autonomous_agreement.json"), key=lambda q: q.stat().st_mtime)
+    if ag:
+        j = json.loads(ag[-1].read_text())
+        add("PubAutoTargets", int(j["n_targets"]))
+        add("PubAutoRho", j["median_spearman"], "{:.2f}")
+        add("PubAutoNullRho", j["mismatched_target_null_median"], "{:.2f}")
+        add("PubAutoNullQ", j["mismatched_target_null_q95"], "{:.2f}")
+        add("PubAutoAbove", int(j["targets_above_null_q95"]))
+        add("PubAutoHits", int(j["published_hits_total"]))
+        add("PubAutoHitsCalled", int(j["published_hits_we_call"]))
+    # cross-section replication on Perturb-Multi
+    sr = RES / "section_replication" / "summary.json"
+    mn = RES / "section_replication" / "mismatched_null.json"
+    if sr.exists():
+        j = json.loads(sr.read_text())
+        a = j.get("autonomous_ring-1", {})
+        add("RepSections", len(j.get("sections", [])))
+        add("RepTargets", int(a.get("n_targets", 0)))
+        add("RepRho", a.get("median_spearman_targets"), "{:.2f}")
+        add("RepCallsMade", int(a.get("calls_made", 0)))
+        add("RepCallsReplicated", int(a.get("calls_replicated", 0)))
+    if mn.exists():
+        j = json.loads(mn.read_text())
+        add("RepNullRho", j["mismatched_median"], "{:.2f}")
+        add("RepNullQ", j["mismatched_q95"], "{:.2f}")
+        add("RepAbove", int(j["targets_above_mismatched_q95"]))
+    # annotated-strata runs on Perturb-FISH
+    for q in RES.glob("*/perturb_fish_calibration.json"):
+        d = q.parent
+        ann = _cfg_get(d, "cell_type_annotation")
+        if not ann:
+            continue
+        col = _cfg_get(d, "cell_type_annotation_column", "cell_type_annot")
+        tag = "AnnotLeiden" if col == "leiden" else "AnnotTypes"
+        r = json.loads(q.read_text())
+        add(f"{tag}Tests", int(r["n_tests"]))
+        add(f"{tag}NtcP", r["ntc_fraction_p_below_0.05"], "{:.3f}")
+        add(f"{tag}NtcRZero", r.get("ntc_p05_ring0"), "{:.3f}")
+        add(f"{tag}SpillFdp", r.get("ntc_fdp_spillover"), "{:.2f}")
+    ann = RES / "celltypes" / "perturb_fish_annotation.json"
+    if ann.exists():
+        j = json.loads(ann.read_text())
+        add("AnnotClusters", int(j["n_clusters"]))
+        for k, v in j["counts"].items():
+            add("AnnotN" + "".join(w.capitalize() for w in k.replace("or", "").split()), int(v))
+        add("AnnotTcellRecovery", j["author_tcell_in_annotated_tcell"], "{:.2f}")
+
+
+def fig_tcell() -> None:
+    """Published tumour-to-T-cell contrast: reproduction, calibration, and the calibrated rerun."""
+    runs = {}
+    for q in RES.glob("*/published_tcell_agreement.json"):
+        d = q.parent
+        if _cfg_get(d, "control_policy") != "recipient_type":
+            continue
+        est = _cfg_get(d, "estimator", "E1")
+        null = _cfg_get(d, "perm_null", "cell")
+        tile = _cfg_get(d, "tile_um", 0) or 0
+        tag = (
+            "published design"
+            if est == "E0"
+            else (
+                "E1, clone null"
+                if null == "clone"
+                else ("E1, tile strata" if tile else "E1, cell null")
+            )
+        )
+        runs[tag] = d
+    if not runs:
+        return
+    order = [
+        k
+        for k in ("published design", "E1, cell null", "E1, clone null", "E1, tile strata")
+        if k in runs
+    ]
+    fig, ax = figure("double", 58, ncols=3)
+    # a: our E0 estimate against the published LFC, pooled over targets
+    d0 = runs.get("published design")
+    if d0 is not None:
+        ours = pd.read_csv(glob.glob(str(d0 / "perturb_fish_e*_estimates.csv"))[0])
+        ours = ours[(ours["kind"] == "spillover") & ours["identified"]]
+        pub = pd.read_csv(
+            ROOT / "data/raw/perturb_fish/extras/tumors/processed/finaltables/tcells_LFCs.csv",
+            index_col=0,
+        )
+        xs, ys = [], []
+        for target, g in ours.groupby("target"):
+            if target in pub.columns and target != "Control":
+                g = g.set_index("outcome")
+                common = g.index.intersection(pub.index)
+                xs.extend(pub.loc[common, target].astype(float))
+                ys.extend(g.loc[common, "estimate"].astype(float))
+        ax[0].scatter(xs, ys, s=3, alpha=0.4, color=COLOR["new"], linewidths=0)
+        ax[0].axhline(0, color=COLOR["nominal"], lw=0.4)
+        ax[0].axvline(0, color=COLOR["nominal"], lw=0.4)
+        ax[0].set_xlabel("Published log fold change\n(FR-Perturb, T cells)")
+        ax[0].set_ylabel("This work, same contrast\n(log-normalised difference)")
+    # b: non-targeting rate at p<0.05 and published-hit recovery per configuration
+    ntc = [json.loads((runs[k] / "published_tcell_agreement.json").read_text()) for k in order]
+    x = np.arange(len(order))
+    ax[1].bar(x, [j["ntc_p05_spillover"] for j in ntc], color=COLOR["ntc"])
+    ax[1].axhline(0.05, color=COLOR["nominal"], ls=(0, (3, 2)), lw=0.6)
+    ax[1].set_xticks(x)
+    ax[1].set_xticklabels(order, rotation=30, ha="right")
+    ax[1].set_ylabel("Non-targeting pseudo-targets\nwith P < 0.05 (T-cell recipients)")
+    ax[2].bar(
+        x - 0.2,
+        [j["published_hits_total"] for j in ntc],
+        width=0.4,
+        color=COLOR["old"],
+        label="published, q < 0.1",
+    )
+    ax[2].bar(
+        x + 0.2,
+        [j["published_hits_we_call"] for j in ntc],
+        width=0.4,
+        color=COLOR["new"],
+        label="also called here",
+    )
+    ax[2].set_xticks(x)
+    ax[2].set_xticklabels(order, rotation=30, ha="right")
+    ax[2].set_ylabel("Published T-cell effects")
+    ax[2].set_ylim(0, 1.35 * max(j["published_hits_total"] for j in ntc))
+    ax[2].legend(loc="upper left", ncol=1)
+    for a_, letter in zip(ax, "abc"):
+        panel_label(a_, letter)
+    fig.subplots_adjust(wspace=0.5)
+    save(fig, FIG / "fig7_tcell")
+
+
 def _cfg_get(d: Path, key: str, default: object = None) -> object:
     f = d / "config.yaml"
     if not f.exists():
@@ -574,8 +777,10 @@ def main() -> int:
     a = ap.parse_args()
     FIG.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
+    apply_style()
     fish, multi = Path(a.fish), Path(a.multi)
     fig_clonality()
+    fig_tcell()
     fig_calibration(fish, multi)
     fig_benchmark(Path(a.bench) if a.bench else None, Path(a.gate) if a.gate else None)
     fig_ranking(fish)

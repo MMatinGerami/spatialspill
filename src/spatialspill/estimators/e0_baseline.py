@@ -50,7 +50,8 @@ class NeighbourTTest(Estimator):
         obs = adata.obs
         is_ntc = obs["is_ntc"].to_numpy()
         is_pert = obs["is_perturbed"].to_numpy()
-        elig = eligible_recipients(exposure, is_ntc, is_pert, self.groups)
+        ct = obs["cell_type"].astype(str).to_numpy() if "cell_type" in obs else None
+        elig = eligible_recipients(exposure, is_ntc, is_pert, self.groups, ct)
         Z = exposure.label_matrix(exposure.labels).tocsc()
         tot = exposure.total_count_matrix().tocsc()
         rows: list[dict[str, object]] = []

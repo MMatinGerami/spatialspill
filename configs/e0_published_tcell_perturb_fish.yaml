@@ -1,0 +1,18 @@
+# The published cross-type contrast of Perturb-FISH (Binan et al. 2025, tcells_LFCs.csv): host T
+# cells with a perturbed tumour neighbour against T cells with control-only neighbours, as the
+# authors defined it: no strata, no permutation null, no covariates, no requirement that control
+# T cells have a guide-carrying neighbour. T cells carry no library guide, so ADR-003 never let
+# them be recipients; this is the first time the project tests the contrast the paper reported.
+seed: 0
+estimator: E0
+datasets: [perturb_fish]
+graph: {kind: delaunay, max_edge_um: 50.0, radius_um: 30.0}
+distance_bins_um: [0, 15, 30, 60]
+strata: [sample, cell_type]
+control_policy: recipient_type
+recipient_cell_type: T cell
+require_labelled_neighbour: false
+clean_controls: false
+min_cells: 5
+n_perm: 0
+fdr: 0.1

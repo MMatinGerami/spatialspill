@@ -1,0 +1,17 @@
+# Primary E1 configuration (global strata, cell-level null) with the loader's two cell types
+# replaced by the marker-based annotation of scripts/annotate_cell_types.py. If the regional
+# confounding that tile strata remove is cell-type composition, this run should move the
+# non-targeting rates towards nominal without tiles. Compare with 5d30bb4682.
+seed: 0
+estimator: E1
+datasets: [perturb_fish]
+cell_type_annotation: results/celltypes/perturb_fish_cell_types.csv
+cell_type_annotation_column: cell_type_annot
+graph: {kind: delaunay, max_edge_um: 50.0, radius_um: 30.0}
+distance_bins_um: [0, 15, 30, 60]
+strata: [sample, cell_type]
+control_policy: ntc
+clean_controls: true
+min_cells: 5
+n_perm: 200
+fdr: 0.1

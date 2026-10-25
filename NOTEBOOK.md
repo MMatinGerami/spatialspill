@@ -794,7 +794,7 @@ and three new analyses.
   planted clone structure can be compared with the recovered one.
 - `scripts/check_citations.py` now checks that a DOI is the work it is cited as, not only that it
   resolves. It immediately caught a wrong DOI in the first draft of docs/estimands.md
-  (10.1002/jae.2746 resolves, but to a stochastic frontier paper, not to MacKinnon and Webb
+  (10.1002/jae.2746 resolves, but to a stochastic frontier paper, not to MacKinnon and Webb <!-- citation-check: skip -->
   2020, which is 10.1016/j.jeconom.2020.04.024). Shortened reference titles are handled by also
   matching the leading clause.
 
@@ -858,3 +858,72 @@ times clustering (7.7 to 11.6): mislabelled neighbours carry their donor's label
 misassignment manufactures apparent clonality. The observed clustering and the misassignment
 signature in the real screens are not independent evidence, and the clustering cannot be
 attributed to clonal growth on the evidence here.
+
+## 2026-10-25 Fourth pass: presentation, the published T-cell contrast, replication, strata
+
+Not pre-registered. Answers the fourth review in CRITIQUE.md. No earlier run changed. Run
+hashes and scripts for every number below.
+
+### The published intercellular contrast (R1)
+
+The intercellular result in Binan et al.'s tumour section is tumour cell to host T cell
+(`tcells_LFCs.csv`, 113 genes by 18 targets, 292 entries at q < 0.1). T cells carry no guide, so
+ADR-003 had excluded them; the first three passes never tested the contrast the paper reported.
+New `GroupConfig(control_policy="recipient_type", recipient_cell_type=..., require_labelled_neighbour=...)`
+(src/spatialspill/estimators/groups.py), wired through E0 and E1 and `scripts/run_pipeline.py`.
+Scored against the authors' tables by `scripts/compare_published_tcell.py`:
+
+- 203e6014a3, E0 as published (control-only neighbours, no strata, no null): 38,000 tests,
+  2,348 spillover calls, NTC p < 0.05 0.291 and q < 0.1 0.262, FDP 1.0; Spearman with the
+  published table 0.54; 112 of 292 published hits called.
+- 11525ab30b, E1 cell-level null, labelled-neighbour-matched controls, clean controls: 44,500
+  tests, 496 calls, NTC 0.082 (first ring 0.117), FDP 1.0, Spearman 0.20, 9 of 292.
+- f3de061af1, E1 clone-level null (25 um): 41,000 tests, 382 calls, NTC 0.063 (0.070, 0.059,
+  0.060 by ring), FDP 0.84, 7 of 292.
+- b3d21953de, E1 tile strata 250 um: 15,500 tests, 1 call, NTC 0.048, 0 of 279 published hits
+  identified and called.
+
+### Agreement with published autonomous effects (R2)
+
+`scripts/validate_published_autonomous.py --results results/5d30bb4682`: 32 targets, median
+Spearman 0.22 against FR-Perturb profiles; mismatched-target null median 0.13, 95th percentile
+0.35; 3 targets above (MYD88 0.47, MAP2K6 0.43, IRF5 0.36). Published q < 0.1 entries 6,213, of
+which 261 are called here at q < 0.1 (our calls 525 in total in that run).
+
+### Cross-section replication, Perturb-Multi (R3)
+
+`scripts/section_replication.py --n-perm 100`, sections 4, 5, 8, 9, 10 at 150,000 cells each,
+E1 per section (results/section_replication/): autonomous profiles, 102 targets, 698 matched
+target pairs, median Spearman 0.023; mismatched target pairs 79,362, median 0.017, 95th
+percentile 0.164 (`mismatched_null.json`); 2 targets above; 205 of 6,196 single-section calls
+at q < 0.1 called in another section; sign agreement 0.55. No spillover test identified in any
+single section.
+
+### Cell-type and state strata (R4)
+
+`scripts/annotate_cell_types.py` (Leiden 1.0 on the 500-gene panel, scanpy marker scores,
+raw-score rule with threshold 0.3; an earlier z-score rule named a T-cell cluster "endothelial"
+because the endothelial column had no spread, and is recorded here as a mistake): 10 clusters;
+T cell 26,805 (authors' 14,232 recovered at 0.967), fibroblast 1,251, tumour or other 159,159;
+results/celltypes/. `scripts/run_pipeline.py` takes `cell_type_annotation` and
+`cell_type_annotation_column`.
+
+- d98e8284de, E1 with the named types as strata: 46,000 tests, NTC 0.079 overall, 0.077
+  autonomous, 0.126 / 0.062 / 0.068 by ring (5d30bb4682 with loader types: 0.083, 0.081, 0.134 /
+  0.061 / 0.074). Named composition explains almost nothing.
+- 3d84b3a98d, E1 with the 10 Leiden clusters as strata: 27,500 tests, NTC 0.068 overall, 0.069
+  autonomous, first ring not identified, 0.067 / 0.070 outer rings, spillover FDP 0.23. State
+  strata take part of the excess at a cost in tests comparable to tiles. Caveat recorded:
+  conditioning on expression clusters conditions on a post-treatment variable; it is a
+  calibration diagnostic on non-targeting pseudo-targets, not an estimator for effects.
+
+### Presentation
+
+`src/spatialspill/plotting.py` (89 / 183 mm, 7 pt Helvetica, Okabe and Ito palette, PDF and
+PNG, panel letters); figures 1 to 4 and the new figure 7 regenerated through it and the
+manuscript includes the PDFs. Manuscript: clock times and amendment identifiers removed from the
+main text; "fails honestly" subsection retitled. README rewritten (one figure, install, usage,
+data table with DOIs, reproduce, layout, cite). docs/ROADMAP.md written: venue fit, what every
+referee will ask for, compute (no GPU needed), disclosure, order of work. Repository
+housekeeping left for the packaging pass: `sys.path` edits in scripts, committed audit logs,
+`dist/`.

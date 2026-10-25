@@ -1,0 +1,15 @@
+{
+  "results": "b3d21953de",
+  "estimator": "E1_stratified_dim",
+  "recipient_group": "T cell",
+  "targets_identified": 17,
+  "published_hits_total": 279,
+  "published_hits_we_call": 0,
+  "our_calls_total": 0,
+  "median_spearman": 1.6200858243156137e-05,
+  "ntc_p05_spillover": 0.0475,
+  "ntc_q_spillover": 0.0005,
+  "ntc_fdp_spillover": 1.0,
+  "ntc_tests": 2000,
+  "n_spillover_hits_run": 1
+}
