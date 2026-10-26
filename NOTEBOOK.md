@@ -1019,3 +1019,27 @@ Calibration caveat: the only pseudo-null available is one control class against 
 (non-targeting against safe-targeting), and they differ at 37.5% of tests at p < 0.05, which is
 expected biology (safe-targeting guides cut DNA). It is not a null, so no non-targeting false
 discovery proportion is reported for this dataset and the hit count stands uncalibrated.
+
+## 2026-10-26 E4 with deep-ensemble uncertainty
+
+Requested after the astrocyte work. `src/spatialspill/estimators/e4_ensemble.py`: `n_members`
+E4 networks from different seeds, estimate = mean over members, standard error from Rubin's
+rules (within-member bootstrap variance plus (1 + 1/M) times the between-member variance);
+`tests/test_e4_ensemble.py`. Benchmark `configs/benchmark_e4_ensemble.yaml` (10,000 cells,
+5 members, 2 replicates, results/bb29006c51), E4 against E4_ens on the autonomous contrast,
+the spillover contrasts being unidentified at this size under the NTC policy (median 1
+confirmed non-target recipient per target):
+
+| scenario | estimator | planted-null FPR at q<0.1 | 95% coverage | power | FDP | AUROC |
+|---|---|---|---|---|---|---|
+| no effect | E4 | 0.83 | 0.18 | | 1.00 | |
+| no effect | E4 ensemble | 0.11 | 0.81 | | 1.00 | |
+| spillover | E4 | 0.87 | 0.14 | 0.96 | 0.91 | 0.89 |
+| spillover | E4 ensemble | 0.19 | 0.77 | 0.83 | 0.71 | 0.90 |
+
+Model uncertainty was most of what the single-run interval left out: the ensemble takes the
+null false-positive rate from 0.83 to 0.11 and coverage from 0.18 to 0.81, keeps the ranking
+(AUROC 0.90) and gives up some power. It is still short of nominal, and the false discovery
+proportion at q < 0.1 stays at 0.71. A second run with the earlier E4 benchmark's settings
+(30% assigned cells, any other guide as control, `configs/benchmark_e4_ensemble_spill.yaml`),
+where spillover contrasts are identified, is recorded below.

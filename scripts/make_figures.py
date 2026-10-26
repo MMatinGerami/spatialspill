@@ -740,6 +740,33 @@ def fourth_pass_macros(add, macros: dict[str, object]) -> None:
                     add(f"{tag}{stag}NtcFpr", float(g["ntc_fpr_p05"].mean()), "{:.3f}")
                     add(f"{tag}{stag}Power", float(g["power_q"].mean()), "{:.2f}")
                     add(f"{tag}{stag}Fdp", float(g["fdp_q"].mean()), "{:.2f}")
+    # E4 against its deep ensemble on the simulator: coverage, null false positives, power
+    e4 = [
+        d
+        for d in RES.glob("*/")
+        if (d / "config.yaml").exists()
+        and "E4_ens" in (d / "config.yaml").read_text()
+        and (d / "benchmark_summary.csv").exists()
+    ]
+    if e4:
+        s = pd.read_csv(sorted(e4, key=lambda d: d.stat().st_mtime)[-1] / "benchmark_summary.csv")
+        # at the benchmark size the spillover contrasts of E4 are not identified under the
+        # ntc policy (recipients need a graph neighbour of the target in the ring); the
+        # autonomous contrast is where the two can be compared
+        sp = s[s["kind"] == "autonomous"]
+        for est, tag in (("E4", "EFourSingle"), ("E4_ens", "EFourEns")):
+            for scen, stag in (
+                ("no_effect", "Null"),
+                ("spill", "Spill"),
+                ("spill_clonal", "Clonal"),
+            ):
+                g = sp[(sp["estimator"] == est) & (sp["scenario"] == scen)]
+                if len(g):
+                    add(f"{tag}{stag}Cov", float(g["null_cov95"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}NullFpr", float(g["null_fpr_q"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}Power", float(g["power_q"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}Fdp", float(g["fdp_q"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}Auroc", float(g["auroc"].mean()), "{:.2f}")
     # the astrocyte screen: autonomous effects against the published profiles (non-spatial)
     ac = RES / "astrocytes" / "calibration.json"
     ag = RES / "astrocytes" / "published_agreement.json"

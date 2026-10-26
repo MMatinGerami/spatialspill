@@ -397,7 +397,16 @@ at 5 to 6\% in the null and single-artifact scenarios, and at 7 to 9\% under clo
 and with all artifacts combined (Table~\ref{tab:bench}); the doubly robust estimator
 (E3) is anticonservative in the first ring; the graph neural network (E4) ranks planted
 spillover best (AUROC about 0.9 versus 0.6 for E1 and E2 at 10{,}000 cells) but its bootstrap
-intervals are not usable for inference (null false-positive rate 0.87 to 0.97). Normalisation
+intervals are not usable for inference (null false-positive rate 0.87 to 0.97). Most of what
+those intervals leave out is model uncertainty, the variation of the fitted function with the
+training seed. A deep ensemble of five networks, with the between-member variance added to the
+bootstrap variance by Rubin's rules (Methods), takes the planted-null false-positive rate of the
+autonomous contrast from \EFourSingleNullNullFpr{} to \EFourEnsNullNullFpr{} and its interval
+coverage from \EFourSingleNullCov{} to \EFourEnsNullCov{} with no effects planted, keeps the
+ranking (AUROC \EFourEnsSpillAuroc) and gives up power (\EFourSingleSpillPower{} to
+\EFourEnsSpillPower); its false discovery proportion at $q<0.1$ remains \EFourEnsSpillFdp.
+Model uncertainty is therefore necessary and not sufficient for this estimator: an ensemble
+brings it within reach of calibration, and the ranking is what it is still good for. Normalisation
 induces a compositional shift on every gene when a perturbation changes 10 to 20\% of a small
 panel; the benchmark truth is corrected for it and the effect is itself a caveat for
 panel-based assays.
@@ -631,7 +640,9 @@ notebook, each declared before its rerun). The discarded results are kept.
 \item Pixel-level (Perturb-DBiT) and spot-level (Perturb-map) technologies cannot separate
 intra-unit mixing from intercellular effects; their spillover analyses are exploratory.
 \item The bleed-through detector only detects proportional transfer of the autonomous profile.
-\item E4's uncertainty is not usable; it is reported for ranking only.
+\item E4's single-run uncertainty is not usable; a five-member deep ensemble recovers most of
+the missing interval width (coverage \EFourSingleNullCov{} to \EFourEnsNullCov) and is still
+short of nominal, so E4 is reported for ranking.
 \item Prediction from embeddings and transfer across technologies failed; with the target sets
 available this is expected and should not be read as evidence against the approach.
 \item The power analysis uses one geometry, one panel size and one effect model; absolute
@@ -656,7 +667,8 @@ $z$, exact permutation $p$ with the Phipson-Smyth correction \citep{phipson2010}
 E2 regression adjustment with stratum indicators, own-guide indicator, ring counts for
 recipients, centred covariates (local density, log area, edge distance) and a per-sample
 Gaussian radial basis, HC1 or cluster-robust standard errors; E3 augmented inverse-probability
-weighting with Monte Carlo exposure probabilities \citep{aronow2017}; E4 message-passing GNN
+weighting with Monte Carlo exposure probabilities \citep{aronow2017}; E4 message-passing GNN,
+with the deep-ensemble variant combining $M$ seeds as $\mathrm{se}^2 = \overline{\mathrm{se}_m^2} + (1 + 1/M)\,\mathrm{var}_m(\hat\tau_m)$
 with single-neighbour interventional counterfactuals. BH-FDR \citep{benjamini1995} over all
 identified tests per dataset.
 \paragraph{Simulator and benchmark.} Negative-binomial counts on real geometry with planted

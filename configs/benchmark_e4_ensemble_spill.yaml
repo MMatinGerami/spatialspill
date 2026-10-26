@@ -1,0 +1,19 @@
+# Spillover-scorable variant (the settings of the earlier E4 benchmark, results/0603f268a6:
+# 30% assigned cells, any other guide as control, no clean-control restriction). E4 with deep-ensemble uncertainty against the single-run E4: does model uncertainty bring the
+# intervals to nominal coverage, and at what cost in power? Same size as the earlier E4 benchmark.
+seed: 0
+geometry: perturb_fish
+n_cells: 10000
+n_genes: 60
+n_targets: 15
+frac_assigned: 0.3
+n_reps: 2
+scenarios: [no_effect, spill, spill_clonal, spill_misassign]
+estimators: [E4, E4_ens]
+n_members: 5
+distance_bins_um: [0, 15, 30, 60]
+control_policy: any_other_guide
+clean_controls: false
+min_cells: 5
+n_perm: 100
+fdr: 0.1

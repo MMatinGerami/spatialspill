@@ -79,6 +79,9 @@ review: ## third-pass analyses answering the 2026-10-24 review
 	# the astrocyte screen: linkage forensics and the one estimand the deposit supports
 	$(PY) scripts/astrocyte_forensics.py
 	$(PY) scripts/astrocyte_autonomous.py --n-perm 200
+	# E4 with deep-ensemble uncertainty, autonomous and spillover-scorable settings
+	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_e4_ensemble.yaml
+	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_e4_ensemble_spill.yaml
 	$(PY) scripts/aggregate_results.py
 
 analyze: ## downstream analysis on the latest E2 runs

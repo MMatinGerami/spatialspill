@@ -24,6 +24,7 @@ from spatialspill.estimators import (
     E4GNN,
     E1Stratified,
     E3DoublyRobust,
+    E4Ensemble,
     NCEMLinear,
     NeighbourTTest,
     PseudobulkDE,
@@ -175,6 +176,13 @@ def main() -> int:
                     )
                 elif est_name == "E4":
                     est = E4GNN(min_cells=int(cfg.min_cells), groups=gcfg, seed=sc.seed)
+                elif est_name == "E4_ens":
+                    est = E4Ensemble(
+                        n_members=int(cfg.get("n_members", 5)),
+                        seed=sc.seed,
+                        min_cells=int(cfg.min_cells),
+                        groups=gcfg,
+                    )
                 elif est_name == "E5_ncem":
                     est = NCEMLinear(min_cells=int(cfg.min_cells), groups=gcfg)
                 elif est_name == "E6_squidpy":
