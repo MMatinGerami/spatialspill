@@ -559,3 +559,15 @@ that was offered as the reason is partly a detection artifact and cannot be sepa
 miscalling; and a correctly specified null fixes half of the problem while the other half needs
 local strata that cost most of the data. What the field needs from a screen is stated in
 numbers. What this project still lacks to be published well is stated in docs/ROADMAP.md.
+
+### R6, revisited (2026-10-25, later). External baselines are in.
+
+An NCEM-style joint linear model and squidpy neighbourhood enrichment were run through the same
+non-targeting calibration (`src/spatialspill/estimators/baselines_external.py`, manuscript
+section "Methods the field uses inherit the same failure"). On Perturb-FISH the linear model
+calls non-targeting pseudo-targets at 26% (tumour recipients) and 22% (T-cell recipients) of
+tests at p < 0.05 with a non-targeting false discovery proportion of 1.0, and reproduces the
+published T-cell result about as well as the published design does; neighbourhood enrichment
+calls 88% and 73% of its non-targeting (label, cluster) pairs. Both inherit the cell-level null
+and both fail for the reason the published design fails. MISTy and CellCharter remain unrun;
+nothing in their construction suggests a different outcome, and the roadmap says so.

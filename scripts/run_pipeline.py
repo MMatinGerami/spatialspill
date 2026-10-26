@@ -21,7 +21,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from spatialspill.config import load_config, results_dir
-from spatialspill.estimators import E2GLM, E1Stratified, NeighbourTTest
+from spatialspill.estimators import E2GLM, E1Stratified, NCEMLinear, NeighbourTTest, SquidpyNhood
 from spatialspill.estimators.groups import GroupConfig
 from spatialspill.exposure import compute_exposure
 from spatialspill.loaders.registry import load_dataset
@@ -124,8 +124,18 @@ def main() -> int:
             require_labelled_neighbour=bool(cfg.get("require_labelled_neighbour", False)),
         )
         est_name = str(cfg.get("estimator", "E1"))
-        est: E1Stratified | E2GLM | NeighbourTTest
-        if est_name == "E0":
+        est: E1Stratified | E2GLM | NeighbourTTest | NCEMLinear | SquidpyNhood
+        if est_name == "E5":
+            est = NCEMLinear(min_cells=int(cfg.get("min_cells", 5)), groups=gcfg)
+        elif est_name == "E6":
+            est = SquidpyNhood(
+                min_cells=int(cfg.get("min_cells", 5)),
+                groups=gcfg,
+                n_clusters=int(cfg.get("n_clusters", 10)),
+                n_perms=int(cfg.get("n_perm", 200) or 200),
+                seed=rng_seed,
+            )
+        elif est_name == "E0":
             # the published design: Welch t-test, no strata, no permutation null, no covariates
             est = NeighbourTTest(min_cells=int(cfg.get("min_cells", 5)), groups=gcfg)
         elif est_name == "E1":

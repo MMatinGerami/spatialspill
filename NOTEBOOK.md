@@ -950,3 +950,47 @@ Requested after the fourth pass. Two runs, both on mains power, 1 h 22 min in to
   pseudo-target reaches positivity in any ring, so the spillover calls have no calibration
   reference and are not findings. Doubling the sections adds almost no identified tests because
   the added sections carry almost no guides.
+
+## 2026-10-25 External baselines through the same calibration
+
+Requested after the fourth pass. Two designs in general use, reimplemented as estimators in the
+ladder (`src/spatialspill/estimators/baselines_external.py`, tests in
+`tests/test_baselines_external.py`), each run with non-targeting guides as pseudo-targets.
+
+- E5, NCEM-style joint linear model (the design of Fischer, Schaar and Theis 2023,
+  doi:10.1038/s41587-022-01467-z; a reimplementation, not the ncem package): every gene on
+  sample and cell-type terms, own guide label and neighbour-label counts within D_max for all
+  targets and non-targeting guides jointly, HC1 standard errors, t-tests.
+- E6, squidpy neighbourhood enrichment (`squidpy.gr.nhood_enrichment`, Palla et al. 2022,
+  doi:10.1038/s41592-021-01358-2, called as is): perturbed cells labelled by target,
+  non-targeting cells by guide, recipients by a k-means cluster (k = 10) on 20 principal
+  components; z-scores against the function's own cell-level label permutation (200
+  permutations). Its adjacency is the ladder's D_max neighbourhood. First attempt failed
+  because the pipeline does not leave a graph in `obsp`; the estimator now builds it from the
+  exposure rings.
+
+Perturb-FISH:
+
+| run | design | recipients | tests | NTC p<0.05 | NTC q<0.1 | spillover calls | NTC-FDP |
+|---|---|---|---|---|---|---|---|
+| dfb1de21b3 | E5 | NTC tumour cells | 38,000 | 0.263 | 0.193 | 1,627 | 1.0 |
+| af724948a6 | E5 | host T cells | 38,000 | 0.215 | 0.125 | 1,375 | 1.0 |
+| dbbfa696ac | E6 | unlabelled cells, 10 clusters | 380 | 0.875 | 0.875 | 275 | 1.0 |
+| 0f01a25ba4 | E6 | T cells, 10 clusters | 380 | 0.725 | 0.700 | 125 | 1.0 |
+
+On the published tumour-to-T-cell contrast, E5 calls 93 of the 292 published hits (Spearman
+0.46 with the published table), about what the published design itself gives (112), with a
+non-targeting rate at p < 0.05 of 0.226 in the spillover tests. E6 has no gene-level outcome
+and is not compared with the published table; it is left out of Figure 7 for that reason.
+
+Simulator (configs/benchmark_external.yaml, E1 against E5 and E6, scenarios no_effect, spill,
+spill_clonal, 3 replicates): recorded below when the run finishes.
+
+Simulator result (results/d4bffa2974): E5 non-targeting false positives at p < 0.05 of 0.056
+(no effects), 0.064 (spillover planted) and 0.067 (clonal assignment), power 0 for planted
+spillover in every scenario; E1 in the same run 0.050 under clonal assignment with power 0.11.
+E6 produces (target, cluster) rows and cannot be scored against planted gene-level effects, so
+it has no benchmark row. The simulator therefore does not reproduce the 0.22 to 0.26
+non-targeting rate the linear model shows on the real section: the structure that breaks it on
+real data (clustered guide detection, regional expression gradients) is not planted. Recorded as
+a limitation of the simulator in the manuscript.

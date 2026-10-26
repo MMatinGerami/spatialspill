@@ -1,0 +1,15 @@
+{
+  "results": "0f01a25ba4",
+  "estimator": "E6_squidpy_nhood",
+  "recipient_group": "all",
+  "targets_identified": 18,
+  "published_hits_total": 0,
+  "published_hits_we_call": 0,
+  "our_calls_total": 0,
+  "median_spearman": NaN,
+  "ntc_p05_spillover": 0.725,
+  "ntc_q_spillover": 0.7,
+  "ntc_fdp_spillover": 1.0,
+  "ntc_tests": 40,
+  "n_spillover_hits_run": 125
+}

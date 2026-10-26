@@ -600,6 +600,8 @@ def fourth_pass_macros(add, macros: dict[str, object]) -> None:
         if _cfg_get(d, "control_policy") != "recipient_type":
             continue
         est = _cfg_get(d, "estimator", "E1")
+        if est not in ("E0", "E1"):
+            continue  # the external baselines have their own macros
         null = _cfg_get(d, "perm_null", "cell")
         tile = _cfg_get(d, "tile_um", 0) or 0
         tag = (
@@ -673,6 +675,71 @@ def fourth_pass_macros(add, macros: dict[str, object]) -> None:
         add(f"{tag}AutoHits", int(r["n_autonomous_hits"]))
         add(f"{tag}AutoFdp", r.get("ntc_fdp_autonomous"), "{:.2f}")
         add(f"{tag}SpillHits", int(r["n_spillover_hits"]))
+    # external baselines (E5 NCEM-style, E6 squidpy) on Perturb-FISH, NTC and T-cell recipients
+    for q in RES.glob("*/perturb_fish_calibration.json"):
+        d = q.parent
+        est = _cfg_get(d, "estimator", "E1")
+        if est not in ("E5", "E6"):
+            continue
+        pol = "Tc" if _cfg_get(d, "control_policy") == "recipient_type" else "Ntc"
+        tag = ("Ncem" if est == "E5" else "Squid") + pol
+        r = json.loads(q.read_text())
+        add(f"{tag}Tests", int(r["n_tests"]))
+        add(f"{tag}NtcP", r["ntc_fraction_p_below_0.05"], "{:.3f}")
+        add(f"{tag}NtcQ", r["ntc_fraction_q_below_fdr"], "{:.3f}")
+        add(f"{tag}SpillHits", int(r["n_spillover_hits"]))
+        add(f"{tag}SpillFdp", r.get("ntc_fdp_spillover"), "{:.2f}")
+        add(f"{tag}AutoHits", int(r["n_autonomous_hits"]))
+        add(f"{tag}AutoFdp", r.get("ntc_fdp_autonomous"), "{:.2f}")
+        add(f"{tag}NtcPSpill", r.get("ntc_p05_spillover"), "{:.3f}")
+        ag = d / "published_tcell_agreement.json"
+        if ag.exists():
+            j = json.loads(ag.read_text())
+            add(f"{tag}PubHitsCalled", int(j["published_hits_we_call"]))
+    # external baselines on the simulator
+    ext = [
+        d
+        for d in RES.glob("*/")
+        if (d / "config.yaml").exists()
+        and "E5_ncem" in (d / "config.yaml").read_text()
+        and (d / "benchmark_summary.csv").exists()
+    ]
+    if ext:
+        s = pd.read_csv(sorted(ext, key=lambda d: d.stat().st_mtime)[-1] / "benchmark_summary.csv")
+        sp = s[(s["kind"] == "spillover") & (s["ring"] >= 0)]
+        agg = (
+            sp.groupby(["scenario", "estimator"])[["ntc_fpr_p05", "power_q", "fdp_q"]]
+            .mean()
+            .round(2)
+            .reset_index()
+            .rename(
+                columns={
+                    "ntc_fpr_p05": "NTC FP (P<0.05)",
+                    "power_q": "power (q<0.1)",
+                    "fdp_q": "FDP (q<0.1)",
+                }
+            )
+        )
+        (TAB / "external_benchmark.tex").write_text(
+            agg.to_latex(index=False, na_rep="--", float_format="%.2f", escape=True)
+        )
+        for est, tag in (
+            ("E1", "BenchEOne"),
+            ("E5_ncem", "BenchNcem"),
+            ("E6_squidpy", "BenchSquid"),
+        ):
+            for scen, stag in (
+                ("no_effect", "Null"),
+                ("spill", "Spill"),
+                ("spill_clonal", "Clonal"),
+            ):
+                g = s[
+                    (s["estimator"] == est) & (s["scenario"] == scen) & (s["kind"] == "spillover")
+                ]
+                if len(g):
+                    add(f"{tag}{stag}NtcFpr", float(g["ntc_fpr_p05"].mean()), "{:.3f}")
+                    add(f"{tag}{stag}Power", float(g["power_q"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}Fdp", float(g["fdp_q"].mean()), "{:.2f}")
     # annotated-strata runs on Perturb-FISH
     for q in RES.glob("*/perturb_fish_calibration.json"):
         d = q.parent
@@ -705,21 +772,32 @@ def fig_tcell() -> None:
         est = _cfg_get(d, "estimator", "E1")
         null = _cfg_get(d, "perm_null", "cell")
         tile = _cfg_get(d, "tile_um", 0) or 0
-        tag = (
-            "published design"
-            if est == "E0"
-            else (
+        if est == "E0":
+            tag = "published design"
+        elif est == "E5":
+            tag = "NCEM-style linear"
+        elif est == "E6":
+            continue  # its outcomes are clusters, not genes: no published-hit comparison
+        elif est == "E1":
+            tag = (
                 "E1, clone null"
                 if null == "clone"
                 else ("E1, tile strata" if tile else "E1, cell null")
             )
-        )
+        else:
+            continue
         runs[tag] = d
     if not runs:
         return
     order = [
         k
-        for k in ("published design", "E1, cell null", "E1, clone null", "E1, tile strata")
+        for k in (
+            "published design",
+            "NCEM-style linear",
+            "E1, cell null",
+            "E1, clone null",
+            "E1, tile strata",
+        )
         if k in runs
     ]
     fig, ax = figure("double", 58, ncols=3)

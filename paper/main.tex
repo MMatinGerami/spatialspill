@@ -218,6 +218,51 @@ $P<0.05$ for the published design and the three calibrated configurations; dashe
 \label{fig:tcell}
 \end{figure}
 
+\subsection{Methods the field uses inherit the same failure}
+\label{sec:external}
+Two designs in general use were run through the same non-targeting calibration. The first is
+the joint linear model of node-centric expression models \citep{fischer2023ncem}: every gene
+regressed on sample and cell-type terms, the cell's own guide label and the count of each guide
+label among its neighbours within $D_{\max}$, all targets and all non-targeting guides at once,
+with heteroskedasticity-robust standard errors (a reimplementation of the design, not the
+\texttt{ncem} package). The second is neighbourhood enrichment as implemented in squidpy
+\citep{palla2022squidpy}: perturbed cells labelled by target, recipients by an expression
+cluster, and a z-score for each (target, cluster) pair against a null that permutes labels over
+all cells, which is the cell-level null of Section~\ref{sec:clonenull}.
+
+With non-targeting tumour cells as recipients, the linear model calls its non-targeting
+pseudo-targets at \NcemNtcNtcP{} of tests at $p<0.05$ and \NcemNtcNtcQ{} at $q<0.1$, for
+\NcemNtcSpillHits{} spillover calls at a non-targeting-estimated false discovery proportion of
+\NcemNtcSpillFdp. Neighbourhood enrichment calls \SquidNtcNtcP{} of its non-targeting
+pseudo-target pairs at $p<0.05$ and \SquidNtcNtcQ{} at $q<0.1$, against \SquidNtcSpillHits{} calls
+over \SquidNtcTests{} (target, cluster) pairs at a false discovery proportion of
+\SquidNtcSpillFdp: a co-localisation z-score on a section of this size finds the detection and
+regional structure of Section~\ref{sec:design} for every label, non-targeting ones included. On
+the published tumour-to-T-cell contrast the linear model reproduces the published result about
+as well as the published design does (\NcemTcPubHitsCalled{} of 292 published hits called,
+Figure~\ref{fig:tcell}) and is as uncalibrated (\NcemTcNtcPSpill{} of non-targeting pseudo-target
+tests at $p<0.05$, false discovery proportion \NcemTcSpillFdp). On the simulator
+(Table~\ref{tab:external}) the linear model is close to nominal, \BenchNcemNullNtcFpr{} of
+non-targeting tests at $P<0.05$ with no effects planted and \BenchNcemClonalNtcFpr{} under clonal
+assignment, with power \BenchNcemSpillPower{} for planted spillover; neighbourhood enrichment has
+no gene-level outcome and cannot be scored against planted effects. The gap between
+\BenchNcemClonalNtcFpr{} on the simulator and \NcemNtcNtcP{} on the section is itself a
+finding: what breaks the linear model on real data is not clonal assignment, which the simulator
+plants, but the detection clustering and regional expression structure of
+Section~\ref{sec:design}, which it does not. These methods were built to describe neighbourhood
+structure, which they do; used to attribute that structure to a perturbation they fail in the
+same way as the published design, and for the same reason.
+
+\begin{table}[t]
+\centering
+\small
+\caption{External baselines on the simulator, spillover in the outer rings (mean over rings and
+three replicates): non-targeting false positives at $P<0.05$, power at $q<0.1$ and false
+discovery proportion at $q<0.1$. Source: \texttt{paper/tables/external\_benchmark.tex}.}
+\label{tab:external}
+\input{tables/external_benchmark.tex}
+\end{table}
+
 \subsection{Agreement with the published autonomous effects}
 Our autonomous estimates for \PubAutoTargets{} tumour targets correlate with the authors'
 FR-Perturb profiles at a median Spearman of \PubAutoRho. When a target's estimate is correlated
@@ -545,8 +590,11 @@ times across these datasets; in Spatial Perturb-seq the whole effect was detecti
 Detection clustering is a finding in itself: a cell without a guide call is not a spatially random
 cell.
 \item There is no positive control: no dataset here contains a known true intercellular effect,
-so the power claims rest on the simulator. No external method (NCEM, MISTy, CellCharter) was run
-through the same calibration; the comparison is internal to the ladder.
+so the power claims rest on the simulator. The simulator also does not reproduce the real-data
+miscalibration of the joint linear model (Section~\ref{sec:external}), so it lacks part of the
+structure that matters: regional expression gradients and clustered guide detection are not
+planted. Of the external methods, an NCEM-style model and squidpy enrichment were run through the
+same calibration; MISTy and CellCharter were not.
 \item Perturb-FISH, which carries the primary analysis, is a single tissue section
 ($n$ samples $=1$). Assumption A1 has no observable implication within it, the sample stratum is
 vacuous and there is no biological replication. Non-targeting calibration rests on 4 pseudo-targets

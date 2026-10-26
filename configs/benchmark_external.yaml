@@ -1,0 +1,18 @@
+# External baselines (NCEM-style linear model, squidpy neighbourhood enrichment) against E1 on
+# the simulator: calibration under no effect, power under spillover, behaviour under clonal
+# assignment.
+seed: 0
+geometry: perturb_fish
+n_cells: 40000
+n_genes: 60
+n_targets: 15
+frac_assigned: 0.08
+n_reps: 3
+scenarios: [no_effect, spill, spill_clonal]
+estimators: [E1, E5_ncem, E6_squidpy]
+distance_bins_um: [0, 15, 30, 60]
+control_policy: ntc
+clean_controls: true
+min_cells: 5
+n_perm: 100
+fdr: 0.1

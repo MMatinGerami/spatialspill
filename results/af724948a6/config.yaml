@@ -1,0 +1,24 @@
+clean_controls: true
+control_policy: recipient_type
+datasets:
+- perturb_fish
+distance_bins_um:
+- 0
+- 15
+- 30
+- 60
+estimator: E5
+fdr: 0.1
+graph:
+  kind: delaunay
+  max_edge_um: 50.0
+  radius_um: 30.0
+min_cells: 5
+n_clusters: 10
+n_perm: 200
+recipient_cell_type: T cell
+require_labelled_neighbour: true
+seed: 0
+strata:
+- sample
+- cell_type

@@ -1,6 +1,7 @@
 """Estimator ladder E0 (baselines) to E4 (docs/estimands.md, Section 4)."""
 
 from spatialspill.estimators.base import EstimateTable, Estimator
+from spatialspill.estimators.baselines_external import NCEMLinear, SquidpyNhood
 from spatialspill.estimators.e0_baseline import NeighbourTTest, PseudobulkDE
 from spatialspill.estimators.e1_stratified import E1Stratified
 from spatialspill.estimators.e2_glm import E2GLM
@@ -14,6 +15,8 @@ __all__ = [
     "E3DoublyRobust",
     "EstimateTable",
     "Estimator",
+    "NCEMLinear",
     "NeighbourTTest",
     "PseudobulkDE",
+    "SquidpyNhood",
 ]

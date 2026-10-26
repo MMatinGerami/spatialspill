@@ -72,6 +72,10 @@ review: ## third-pass analyses answering the 2026-10-24 review
 	$(PY) scripts/annotate_cell_types.py --dataset perturb_fish
 	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_fish_annot.yaml
 	$(PY) scripts/run_pipeline.py --config configs/e1_perturb_fish_leiden.yaml
+	# external baselines through the same calibration (NCEM-style linear model, squidpy)
+	for c in e5_perturb_fish e5_tcell_perturb_fish e6_perturb_fish e6_tcell_perturb_fish; do \
+	  $(PY) scripts/run_pipeline.py --config configs/$$c.yaml || exit 1; done
+	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_external.yaml
 	$(PY) scripts/aggregate_results.py
 
 analyze: ## downstream analysis on the latest E2 runs

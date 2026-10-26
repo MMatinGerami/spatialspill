@@ -24,8 +24,10 @@ from spatialspill.estimators import (
     E4GNN,
     E1Stratified,
     E3DoublyRobust,
+    NCEMLinear,
     NeighbourTTest,
     PseudobulkDE,
+    SquidpyNhood,
 )
 from spatialspill.estimators.groups import GroupConfig
 from spatialspill.exposure import compute_exposure
@@ -173,6 +175,15 @@ def main() -> int:
                     )
                 elif est_name == "E4":
                     est = E4GNN(min_cells=int(cfg.min_cells), groups=gcfg, seed=sc.seed)
+                elif est_name == "E5_ncem":
+                    est = NCEMLinear(min_cells=int(cfg.min_cells), groups=gcfg)
+                elif est_name == "E6_squidpy":
+                    est = SquidpyNhood(
+                        min_cells=int(cfg.min_cells),
+                        groups=gcfg,
+                        n_perms=int(cfg.n_perm),
+                        seed=sc.seed,
+                    )
                 elif est_name == "E0_neighbour":
                     est = NeighbourTTest(min_cells=int(cfg.min_cells), groups=gcfg)
                 elif est_name == "E0_pseudobulk":

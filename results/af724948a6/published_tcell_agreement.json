@@ -1,0 +1,15 @@
+{
+  "results": "af724948a6",
+  "estimator": "E5_ncem_linear",
+  "recipient_group": "all",
+  "targets_identified": 18,
+  "published_hits_total": 292,
+  "published_hits_we_call": 93,
+  "our_calls_total": 300,
+  "median_spearman": 0.4600080311644057,
+  "ntc_p05_spillover": 0.226,
+  "ntc_q_spillover": 0.1395,
+  "ntc_fdp_spillover": 1.0,
+  "ntc_tests": 2000,
+  "n_spillover_hits_run": 1375
+}
