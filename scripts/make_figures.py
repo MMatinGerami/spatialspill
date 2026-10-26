@@ -740,6 +740,24 @@ def fourth_pass_macros(add, macros: dict[str, object]) -> None:
                     add(f"{tag}{stag}NtcFpr", float(g["ntc_fpr_p05"].mean()), "{:.3f}")
                     add(f"{tag}{stag}Power", float(g["power_q"].mean()), "{:.2f}")
                     add(f"{tag}{stag}Fdp", float(g["fdp_q"].mean()), "{:.2f}")
+    # the astrocyte screen: autonomous effects against the published profiles (non-spatial)
+    ac = RES / "astrocytes" / "calibration.json"
+    ag = RES / "astrocytes" / "published_agreement.json"
+    if ac.exists() and ag.exists():
+        c = json.loads(ac.read_text())
+        j = json.loads(ag.read_text())
+        add("AstroCells", int(c["n_cells_used"]))
+        add("AstroTargets", int(c["n_targets"]))
+        add("AstroTests", int(c["n_tests"]))
+        add("AstroCtrlP", c["ntc_fraction_p_below_0.05"], "{:.3f}")
+        add("AstroAutoHits", int(c["n_autonomous_hits"]))
+        add("AstroPubRho", j["median_spearman"], "{:.2f}")
+        add("AstroPubNullRho", j["mismatched_target_null_median"], "{:.2f}")
+        add("AstroPubNullQ", j["mismatched_target_null_q95"], "{:.2f}")
+        add("AstroPubAbove", int(j["targets_above_null_q95"]))
+        add("AstroPubTargets", int(j["n_targets"]))
+        add("AstroPubHits", int(j["published_hits_total"]))
+        add("AstroPubHitsCalled", int(j["published_hits_we_call"]))
     # annotated-strata runs on Perturb-FISH
     for q in RES.glob("*/perturb_fish_calibration.json"):
         d = q.parent

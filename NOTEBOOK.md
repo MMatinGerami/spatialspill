@@ -994,3 +994,28 @@ it has no benchmark row. The simulator therefore does not reproduce the 0.22 to 
 non-targeting rate the linear model shows on the real section: the structure that breaks it on
 real data (clustered guide detection, regional expression gradients) is not planted. Recorded as
 a limitation of the simulator in the manuscript.
+
+## 2026-10-26 The astrocyte screen: loader, forensics, autonomous effects only
+
+Requested after the external baselines. Deposit inspected
+(reports/audit/perturb_fish_astrocytes_inspection.md): the 14,926-cell count table carries no
+identifier, the authors' `preppingFRRevs.m` strips the index column before writing it, and the
+(well, index) table is not deposited; row order does not match the Vizgen metadata
+(`scripts/astrocyte_forensics.py`: 23 of 14,926 monotone matches at best). The Brain Image
+Library server timed out on every listing attempt today, so the `masks/` folder could not be
+checked. The screen is therefore loaded non-spatially (`perturb_fish_astrocytes`,
+`src/spatialspill/loaders/perturb_fish_astrocytes.py`; 12,767 usable cells after excluding
+2,159 cells with two guide classes; 10,716 perturbed, 2,051 controls in two classes).
+
+`scripts/astrocyte_autonomous.py --n-perm 200` (results/astrocytes/): stratified difference in
+log-normalised means against pooled controls, label-permutation null, 35,456 tests, 1,382 calls
+at q < 0.1. Agreement with the published FR-Perturb profiles: median Spearman 0.64 over 126
+targets, mismatched-target null median 0.07 and 95th percentile 0.31, 126 of 126 targets above;
+333 of the authors' 483 q < 0.1 hits called. The tumour section gave 0.22 against 0.13 with 3
+of 32 above: the estimator recovers target-specific profiles where the population is
+homogeneous, and the disagreement in the tumour is a property of the section.
+
+Calibration caveat: the only pseudo-null available is one control class against the other
+(non-targeting against safe-targeting), and they differ at 37.5% of tests at p < 0.05, which is
+expected biology (safe-targeting guides cut DNA). It is not a null, so no non-targeting false
+discovery proportion is reported for this dataset and the hit count stands uncalibrated.

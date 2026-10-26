@@ -1,0 +1,15 @@
+{
+  "n_cells_used": 12767,
+  "n_targets": 127,
+  "controls": [
+    "Control_NT",
+    "Control_ST"
+  ],
+  "n_tests": 35456,
+  "n_ntc_tests": 554,
+  "ntc_fraction_p_below_0.05": 0.37545126353790614,
+  "ntc_fraction_q_below_fdr": 0.24548736462093862,
+  "target_fraction_q_below_fdr": 0.03959658472293851,
+  "n_autonomous_hits": 1382,
+  "ntc_fdp_autonomous": 1.0
+}

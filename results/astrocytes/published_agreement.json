@@ -1,0 +1,10 @@
+{
+  "n_targets": 126,
+  "median_spearman": 0.6441132549568654,
+  "mismatched_target_null_median": 0.07237206595129836,
+  "mismatched_target_null_q95": 0.31266707509979164,
+  "targets_above_null_q95": 126,
+  "published_hits_total": 483,
+  "published_hits_we_call": 333,
+  "our_hits_total": 1382
+}

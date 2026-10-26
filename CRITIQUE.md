@@ -571,3 +571,13 @@ published T-cell result about as well as the published design does; neighbourhoo
 calls 88% and 73% of its non-targeting (label, cluster) pairs. Both inherit the cell-level null
 and both fail for the reason the published design fails. MISTy and CellCharter remain unrun;
 nothing in their construction suggests a different outcome, and the roadmap says so.
+
+### R5, revisited (2026-10-26). The astrocyte screen cannot be placed in space.
+
+The deposit's count table has no cell identifier, the authors' index table is not deposited and
+row order does not link to the Vizgen metadata (reports/audit/perturb_fish_astrocytes_inspection.md).
+Loaded non-spatially; its autonomous effects agree with the published profiles target by target
+(126 of 126 above the mismatched-target null, median Spearman 0.64), where the tumour section
+gives 3 of 32. That is the useful thing it adds: the estimator is not the reason the tumour
+profiles disagree. It is still not a positive control for spillover, and none exists in the
+public data examined.

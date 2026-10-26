@@ -76,6 +76,9 @@ review: ## third-pass analyses answering the 2026-10-24 review
 	for c in e5_perturb_fish e5_tcell_perturb_fish e6_perturb_fish e6_tcell_perturb_fish; do \
 	  $(PY) scripts/run_pipeline.py --config configs/$$c.yaml || exit 1; done
 	$(PY) scripts/benchmark_simulator.py --config configs/benchmark_external.yaml
+	# the astrocyte screen: linkage forensics and the one estimand the deposit supports
+	$(PY) scripts/astrocyte_forensics.py
+	$(PY) scripts/astrocyte_autonomous.py --n-perm 200
 	$(PY) scripts/aggregate_results.py
 
 analyze: ## downstream analysis on the latest E2 runs

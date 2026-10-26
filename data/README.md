@@ -101,8 +101,12 @@ Nothing in `data/raw` is tracked by git.
   - THP-1 (LPS-stimulated, 74 gRNAs / 35 targets, 129 genes): count tables for 7,088 and
     8,097 cells with target-level design matrices; per-cell coordinates are not deposited
     (only `numberofneighbors` for sample 2); would need re-segmentation from raw images.
-  - Astrocytes (iPSC-derived CRISPRi, 127 genes, 277-gene panel): 14,926 cells, design matrix,
-    MERSCOPE cell_metadata with centroids; calcium clusters.
+  - Astrocytes (iPSC-derived CRISPRi, 127 targets plus two control classes, 277-gene panel):
+    14,926 perturbed cells with counts and design, FR-Perturb effect tables, calcium clusters,
+    and Vizgen cell_metadata with centroids. The counts carry no cell identifier and the
+    authors' (well, index) table is not deposited, so the cells cannot be placed in space
+    (reports/audit/perturb_fish_astrocytes_inspection.md); loader `perturb_fish_astrocytes`
+    is non-spatial.
 - Code: github.com/lbinan/Perturb-FISH (GPL-3.0), github.com/douglasyao/FR-Perturb.
 - Download: `scripts/download_perturb_fish.sh` (final tables + cell metadata only).
 - Caveat: guide-level calls are not in the tables (target level only); linkage of counts,

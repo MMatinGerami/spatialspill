@@ -272,6 +272,20 @@ MAP2K6, IRF5). The two methods agree on a component shared by every target and m
 on the target-specific ones. The authors call \PubAutoHits{} gene-target pairs at $q<0.1$, about
 40\% of the panel per target; we call \PubAutoHitsCalled{} of them.
 
+The same comparison on the authors' in vitro astrocyte screen (\AstroCells{} cells,
+\AstroTargets{} CRISPRi targets, 277 genes; no positions can be recovered from the deposit, so
+only the autonomous contrast is estimable, Methods) gives the opposite picture: a median
+Spearman of \AstroPubRho{} against a mismatched-target null of \AstroPubNullRho{} (95th
+percentile \AstroPubNullQ), with \AstroPubAbove{} of \AstroPubTargets{} targets above it, and
+\AstroPubHitsCalled{} of the authors' \AstroPubHits{} hits called among our \AstroAutoHits. Where
+the perturbed population is homogeneous and in a dish, the stratified difference in means and
+the authors' factor model recover the same target-specific profiles; in the tumour section they
+do not, which locates the disagreement in the section, not in the estimator. The astrocyte
+screen has no non-targeting null in the strict sense: its two control classes, non-targeting and
+safe-targeting guides, differ from each other at \AstroCtrlP{} of tests at $P<0.05$, as
+safe-targeting guides are expected to (they cut), so the pseudo-target check does not transfer
+to it and its hit count is reported without a false discovery proportion.
+
 \subsection{Autonomous effects do not replicate across sections in Perturb-Multi}
 \label{sec:replication}
 Perturb-Multi is the one screen with several sections. Analysing \RepSections{} sections
@@ -590,7 +604,9 @@ times across these datasets; in Spatial Perturb-seq the whole effect was detecti
 Detection clustering is a finding in itself: a cell without a guide call is not a spatially random
 cell.
 \item There is no positive control: no dataset here contains a known true intercellular effect,
-so the power claims rest on the simulator. The simulator also does not reproduce the real-data
+so the power claims rest on the simulator. The in vitro astrocyte screen of the same study
+cannot be placed in space from its deposit (the counts carry no cell identifier and the authors'
+index table is not deposited), so it serves only as an autonomous-effect contrast. The simulator also does not reproduce the real-data
 miscalibration of the joint linear model (Section~\ref{sec:external}), so it lacks part of the
 structure that matters: regional expression gradients and clustered guide detection are not
 planted. Of the external methods, an NCEM-style model and squidpy enrichment were run through the
