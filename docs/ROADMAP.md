@@ -29,7 +29,7 @@ follows is what each will ask.
 | Agreement with published autonomous effects | Checked on Perturb-FISH: only 3 of 32 targets correlate with the authors' FR-Perturb profile above the mismatched-target null | Report as is; it is a finding about shared non-specific structure |
 | The published intercellular contrast, retested | Done: tumour to T cell in Perturb-FISH, reproduced (Spearman 0.54) and found uncalibrated (non-targeting FDP 1.0) | Report as the central real-data result |
 | Comparison with existing spatial-interaction methods | Done for an NCEM-style joint linear model and squidpy neighbourhood enrichment: both call non-targeting pseudo-targets far above nominal on Perturb-FISH and are scored on the simulator (manuscript, external baselines section) | MISTy and CellCharter remain; the result is expected to be the same, since both inherit a cell-level null |
-| Uncertainty for every estimator | E4 (graph neural network) has none usable | Deep ensembles or conformal intervals; a free Kaggle T4 (30 h per week) is enough, no paid GPU is needed |
+| Uncertainty for every estimator | Done for E4: a five-member deep ensemble takes its planted-null false-positive rate from about 0.95 to 0.10 to 0.19 and coverage from about 0.05 to 0.77 to 0.84, and reveals that its calibrated spillover power is 0.15 to 0.49 (ran on the Apple GPU; no external GPU was needed) | Conformal intervals on top of the ensemble if nominal coverage is wanted; E4 stays a ranking tool |
 | Independent review of the statistics | None | A statistician co-author or a supervisor's read of docs/estimands.md and the clone null before submission |
 | Experimental validation | None | Not required for a methods paper; required for any biological claim. There is none to validate at present |
 | Timeline credibility | 71 of 80 commits fall on three days | Do not rewrite history. The work above takes months and the log will show it |
@@ -44,8 +44,7 @@ the least informative estimator.
 
 ## 4. Order of work
 
-1. E4 uncertainty (ensembles) on Kaggle.
-2. A second in vivo dataset; if none exists with enough non-targeting guides, say so in the
+1. A second in vivo dataset; if none exists with enough non-targeting guides, say so in the
    paper: that absence is itself a design recommendation.
-3. Supervisor and statistician review; co-authors.
-4. Manuscript to journal format: 150-word abstract, 3,000-word main text, Methods, Extended Data.
+2. Supervisor and statistician review; co-authors.
+3. Manuscript to journal format: 150-word abstract, 3,000-word main text, Methods, Extended Data.

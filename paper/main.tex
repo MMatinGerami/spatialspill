@@ -405,8 +405,16 @@ autonomous contrast from \EFourSingleNullNullFpr{} to \EFourEnsNullNullFpr{} and
 coverage from \EFourSingleNullCov{} to \EFourEnsNullCov{} with no effects planted, keeps the
 ranking (AUROC \EFourEnsSpillAuroc) and gives up power (\EFourSingleSpillPower{} to
 \EFourEnsSpillPower); its false discovery proportion at $q<0.1$ remains \EFourEnsSpillFdp.
-Model uncertainty is therefore necessary and not sufficient for this estimator: an ensemble
-brings it within reach of calibration, and the ranking is what it is still good for. Normalisation
+On the spillover contrasts, identified in a run with 30\% assigned cells and any other
+guide as control, the picture is the same and harsher: the single network's planted-null
+false-positive rate is \EFourSpSingleSpillNullFpr{} with coverage \EFourSpSingleSpillCov, the
+ensemble's \EFourSpEnsSpillNullFpr{} and \EFourSpEnsSpillCov{} (\EFourSpEnsClonalNullFpr{} and
+\EFourSpEnsClonalCov{} under clonal assignment), power falls from \EFourSpSingleSpillPower{} to
+\EFourSpEnsSpillPower{} (\EFourSpEnsClonalPower{} under clonal assignment), and the false
+discovery proportion at $q<0.1$ stays at \EFourSpEnsSpillFdp; in that run the ranking is weak
+for both (AUROC \EFourSpSingleSpillAuroc{} and \EFourSpEnsSpillAuroc). Model uncertainty is
+therefore necessary and not sufficient for this estimator: an ensemble brings its intervals
+within reach of calibration, and what it then reports is that it has almost no calibrated power. Normalisation
 induces a compositional shift on every gene when a perturbation changes 10 to 20\% of a small
 panel; the benchmark truth is corrected for it and the effect is itself a caveat for
 panel-based assays.

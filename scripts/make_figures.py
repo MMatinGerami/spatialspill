@@ -767,6 +767,31 @@ def fourth_pass_macros(add, macros: dict[str, object]) -> None:
                     add(f"{tag}{stag}Power", float(g["power_q"].mean()), "{:.2f}")
                     add(f"{tag}{stag}Fdp", float(g["fdp_q"].mean()), "{:.2f}")
                     add(f"{tag}{stag}Auroc", float(g["auroc"].mean()), "{:.2f}")
+    # the spillover-scorable variant (30% assigned, any other guide as control)
+    e4s = [
+        d
+        for d in RES.glob("*/")
+        if (d / "config.yaml").exists()
+        and "E4_ens" in (d / "config.yaml").read_text()
+        and "any_other_guide" in (d / "config.yaml").read_text()
+        and (d / "benchmark_summary.csv").exists()
+    ]
+    if e4s:
+        s = pd.read_csv(sorted(e4s, key=lambda d: d.stat().st_mtime)[-1] / "benchmark_summary.csv")
+        sp = s[(s["kind"] == "spillover") & (s["ring"] > 0)]
+        for est, tag in (("E4", "EFourSpSingle"), ("E4_ens", "EFourSpEns")):
+            for scen, stag in (
+                ("no_effect", "Null"),
+                ("spill", "Spill"),
+                ("spill_clonal", "Clonal"),
+            ):
+                g = sp[(sp["estimator"] == est) & (sp["scenario"] == scen)]
+                if len(g):
+                    add(f"{tag}{stag}Cov", float(g["null_cov95"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}NullFpr", float(g["null_fpr_q"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}Power", float(g["power_q"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}Fdp", float(g["fdp_q"].mean()), "{:.2f}")
+                    add(f"{tag}{stag}Auroc", float(g["auroc"].mean()), "{:.2f}")
     # the astrocyte screen: autonomous effects against the published profiles (non-spatial)
     ac = RES / "astrocytes" / "calibration.json"
     ag = RES / "astrocytes" / "published_agreement.json"

@@ -581,3 +581,13 @@ Loaded non-spatially; its autonomous effects agree with the published profiles t
 gives 3 of 32. That is the useful thing it adds: the estimator is not the reason the tumour
 profiles disagree. It is still not a positive control for spillover, and none exists in the
 public data examined.
+
+### R7 (E4 uncertainty), revisited (2026-10-26). Ensembles close most of the gap and expose the rest.
+
+A five-member deep ensemble of E4 (`src/spatialspill/estimators/e4_ensemble.py`) takes the
+planted-null false-positive rate from about 0.95 to 0.10 to 0.19 and interval coverage from
+about 0.05 to 0.77 to 0.84 across scenarios, at which point the single network's apparent
+power (0.85 to 0.97) is seen to have been false positives: calibrated power is 0.15 to 0.49 and
+the false discovery proportion at q < 0.1 stays near 1. The objection is answered in the only
+way that was available: the estimator now has honest intervals, and they say it cannot call
+spillover at this size. It remains a ranking tool.

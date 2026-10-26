@@ -1043,3 +1043,25 @@ null false-positive rate from 0.83 to 0.11 and coverage from 0.18 to 0.81, keeps
 proportion at q < 0.1 stays at 0.71. A second run with the earlier E4 benchmark's settings
 (30% assigned cells, any other guide as control, `configs/benchmark_e4_ensemble_spill.yaml`),
 where spillover contrasts are identified, is recorded below.
+
+Spillover-scorable run (configs/benchmark_e4_ensemble_spill.yaml, results/e89a5792c2; 30%
+assigned, any other guide as control, no clean-control restriction, 4 scenarios, 2 replicates,
+outer rings pooled):
+
+| scenario | estimator | planted-null FPR | coverage | NTC FPR p<0.05 | power | AUROC | FDP |
+|---|---|---|---|---|---|---|---|
+| no effect | E4 | 0.95 | 0.06 | 0.95 | | | 1.00 |
+| no effect | E4 ensemble | 0.13 | 0.79 | 0.18 | | | 1.00 |
+| spillover | E4 | 0.96 | 0.05 | 0.96 | 0.96 | 0.60 | 0.99 |
+| spillover | E4 ensemble | 0.19 | 0.77 | 0.21 | 0.49 | 0.66 | 0.98 |
+| clonal | E4 | 0.96 | 0.06 | 0.93 | 0.85 | 0.48 | 0.99 |
+| clonal | E4 ensemble | 0.10 | 0.84 | 0.18 | 0.15 | 0.46 | 0.98 |
+| misassignment | E4 | 0.96 | 0.05 | 0.96 | 0.97 | 0.62 | 0.99 |
+| misassignment | E4 ensemble | 0.19 | 0.77 | 0.21 | 0.34 | 0.64 | 0.98 |
+
+The ensemble brings the intervals most of the way to nominal and, in doing so, shows that the
+single network's "power" was false positives: calibrated power is 0.15 to 0.49 and the false
+discovery proportion stays near 1 because nearly every call is still a null. The spillover
+AUROC in this run (0.46 to 0.66) is well below the 0.9 of the pinned benchmark a0b119699d
+(different assignment fraction, seeds and replicates); the manuscript now quotes this run's
+value beside the pinned one. E4 stays a ranking tool, and a weak one under these settings.
